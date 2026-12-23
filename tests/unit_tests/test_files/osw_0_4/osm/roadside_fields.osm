@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Roadside fields on roads: valid, unknown, unsided and on a non-road -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="1" version="1" lat="47.61" lon="-122.31" />
+  <node id="2" version="1" lat="47.61" lon="-122.309" />
+  <node id="3" version="1" lat="47.6101" lon="-122.31" />
+  <node id="4" version="1" lat="47.6101" lon="-122.309" />
+  <node id="5" version="1" lat="47.6102" lon="-122.31" />
+  <node id="6" version="1" lat="47.6102" lon="-122.309" />
+  <node id="7" version="1" lat="47.6103" lon="-122.31" />
+  <node id="8" version="1" lat="47.6103" lon="-122.309" />
+  <node id="9" version="1" lat="47.6104" lon="-122.31" />
+  <node id="10" version="1" lat="47.6104" lon="-122.309" />
+  <way id="201" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <tag k="highway" v="primary" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:right" v="yes" />
+    <tag k="roadside:right:total_width" v="4.5" />
+    <tag k="bike_lane:left" v="yes" />
+    <tag k="bike_lane:left:width" v="1.5" />
+    <tag k="bike_lane:left:surface" v="asphalt" />
+    <tag k="bike_lane:left:separation" v="painted_line" />
+  </way>
+  <way id="202" version="1">
+    <nd ref="3" />
+    <nd ref="4" />
+    <tag k="highway" v="residential" />
+    <tag k="unpaved_shoulder:left" v="yes" />
+    <tag k="unpaved_shoulder:left:width" v="unknown" />
+    <tag k="sideslope:left" v="yes" />
+    <tag k="sideslope:left:incline" v="-5%" />
+    <tag k="sideslope:left:cross_slope" v="0.1" />
+  </way>
+  <way id="203" version="1">
+    <nd ref="5" />
+    <nd ref="6" />
+    <tag k="highway" v="service" />
+    <tag k="service" v="alley" />
+    <tag k="paved_shoulder:right" v="no" />
+  </way>
+  <way id="204" version="1">
+    <nd ref="7" />
+    <nd ref="8" />
+    <tag k="highway" v="secondary" />
+    <tag k="bike_lane" v="yes" />
+    <tag k="bike_lane:width" v="2" />
+  </way>
+  <way id="205" version="1">
+    <nd ref="9" />
+    <nd ref="10" />
+    <tag k="highway" v="footway" />
+    <tag k="bike_lane:left" v="yes" />
+  </way>
+</osm>

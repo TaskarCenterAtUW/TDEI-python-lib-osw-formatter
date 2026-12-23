@@ -1,5 +1,6 @@
 import os
 import json
+import tempfile
 import zipfile
 import asyncio
 import unittest
@@ -195,6 +196,38 @@ class TestOSWHelper(unittest.TestCase):
         os.remove(os.path.join(OUTPUT_DIR, 'nodes'))
         os.remove(os.path.join(OUTPUT_DIR, 'edges'))
         os.remove(os.path.join(OUTPUT_DIR, 'points'))
+
+    def unzip_names(self, *names):
+        """Return the zip entry chosen for each dataset."""
+        with tempfile.TemporaryDirectory() as workdir:
+            zip_path = os.path.join(workdir, 'input.zip')
+            with zipfile.ZipFile(zip_path, 'w') as archive:
+                for name in names:
+                    archive.writestr(name, '{}')
+            locations = OSWHelper.unzip(zip_file=zip_path, output=workdir)
+            return {key: os.path.relpath(path, workdir) for key, path in locations.items()}
+
+    def test_unzip_matches_only_the_dataset_part_of_the_name(self):
+        for prefix in ('', 'polygons_and_zones.', 'nodes.edges.', 'Seattle.graph.', 'lines/', 'points/edges.'):
+            with self.subTest(prefix=prefix):
+                expected = {
+                    key: f'{prefix}{key}.geojson'
+                    for key in ('nodes', 'edges', 'points', 'lines', 'zones', 'polygons')
+                }
+                self.assertEqual(self.unzip_names(*expected.values()), expected)
+                self.assertEqual(self.unzip_names(*reversed(expected.values())), expected)
+
+    def test_unzip_does_not_invent_datasets_from_the_name(self):
+        self.assertEqual(
+            self.unzip_names('polygons_and_zones.nodes.geojson', '__MACOSX/._a.edges.geojson'),
+            {'nodes': 'polygons_and_zones.nodes.geojson'},
+        )
+
+    def test_unzip_loose_names_only_fill_gaps(self):
+        self.assertEqual(
+            self.unzip_names('a.nodes.geojson', 'my_nodes.geojson', 'my_edges.geojson', 'zones_readme.txt'),
+            {'nodes': 'a.nodes.geojson', 'edges': 'my_edges.geojson'},
+        )
 
     def test_missing_files(self):
         zip_file_path = f'{OUTPUT_DIR}/test_missing_files.zip'

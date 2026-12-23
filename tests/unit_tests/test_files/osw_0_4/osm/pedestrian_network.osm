@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Sidewalks joined by a crossing with kerbs and a traffic island, plus steps -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="1" version="1" lat="47.61" lon="-122.31" />
+  <node id="2" version="1" lat="47.61" lon="-122.3095">
+    <tag k="barrier" v="kerb" />
+    <tag k="kerb" v="lowered" />
+    <tag k="tactile_paving" v="yes" />
+  </node>
+  <node id="3" version="1" lat="47.61" lon="-122.3094" />
+  <node id="4" version="1" lat="47.61" lon="-122.3093" />
+  <node id="5" version="1" lat="47.61" lon="-122.3092">
+    <tag k="barrier" v="kerb" />
+    <tag k="kerb" v="raised" />
+    <tag k="tactile_paving" v="no" />
+  </node>
+  <node id="6" version="1" lat="47.61" lon="-122.3087" />
+  <node id="7" version="1" lat="47.6105" lon="-122.3087" />
+  <way id="101" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="sidewalk" />
+    <tag k="surface" v="concrete" />
+    <tag k="width" v="1.8" />
+    <tag k="name" v="1st Ave" />
+  </way>
+  <way id="102" version="1">
+    <nd ref="2" />
+    <nd ref="3" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="crossing" />
+    <tag k="crossing:markings" v="zebra" />
+  </way>
+  <way id="103" version="1">
+    <nd ref="3" />
+    <nd ref="4" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="traffic_island" />
+  </way>
+  <way id="104" version="1">
+    <nd ref="4" />
+    <nd ref="5" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="crossing" />
+    <tag k="crossing" v="unmarked" />
+  </way>
+  <way id="105" version="1">
+    <nd ref="5" />
+    <nd ref="6" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="sidewalk" />
+  </way>
+  <way id="106" version="1">
+    <nd ref="6" />
+    <nd ref="7" />
+    <tag k="highway" v="steps" />
+    <tag k="step_count" v="12" />
+    <tag k="climb" v="up" />
+  </way>
+</osm>

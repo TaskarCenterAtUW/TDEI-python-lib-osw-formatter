@@ -5,12 +5,13 @@ import zipfile
 import asyncio
 from typing import List
 from pathlib import Path
+from python_osw_validation.extracted_data_validator import dataset_key_for_filename
 from ...config import FormatterConfig
 from ...serializer.geometry_cleanup import clean_feature_geometry
 from ...serializer.osm.osm_graph import OSMGraph
 from ...serializer.counters import WayCounter, NodeCounter, PointCounter, LineCounter, ZoneCounter, PolygonCounter
 from ...serializer.osw.osw_normalizer import OSWWayNormalizer, OSWNodeNormalizer, OSWPointNormalizer, OSWLineNormalizer, \
-    OSWZoneNormalizer, OSWPolygonNormalizer
+    OSWZoneNormalizer, OSWPolygonNormalizer, DATASET_TAG, is_custom_feature
 
 
 class OSWHelper:
@@ -119,15 +120,29 @@ class OSWHelper:
         with zipfile.ZipFile(zip_file, 'r') as zip_ref:
             zip_ref.extractall(output)
             extracted_files = zip_ref.namelist()
-            optional_files = ['nodes', 'edges', 'points', 'lines', 'zones', 'polygons']
-            file_locations = {}
+            datasets = ['nodes', 'edges', 'points', 'lines', 'zones', 'polygons']
+            named, unrecognised = {}, []
 
-            for optional_file in optional_files:
-                for extracted_file in extracted_files:
-                    if '__MACOSX' in extracted_file:
-                        continue
-                    if optional_file.lower() in extracted_file.lower():
-                        file_locations[optional_file] = f'{output}/{extracted_file}'
+            for extracted_file in extracted_files:
+                basename = Path(extracted_file).name
+                if '__MACOSX' in extracted_file or extracted_file.endswith('/'):
+                    continue
+                dataset = dataset_key_for_filename(basename)
+                if dataset is not None:
+                    named[dataset] = f'{output}/{extracted_file}'
+                elif Path(basename).suffix.lower() in ('', '.geojson'):
+                    unrecognised.append((basename.lower(), f'{output}/{extracted_file}'))
+
+            # Names the validator does not accept, such as `my_nodes.geojson`,
+            # only get here when input validation is off. They may fill a gap but
+            # never replace a file that is named for its dataset.
+            for dataset in datasets:
+                for basename, location in unrecognised:
+                    if dataset not in named and dataset in basename:
+                        named[dataset] = location
+
+            # Keep a fixed order, whatever order the zip lists its files in.
+            file_locations = {dataset: named[dataset] for dataset in datasets if dataset in named}
 
             gc.collect()
             return file_locations
@@ -136,6 +151,8 @@ class OSWHelper:
     def merge(osm_files: object, output: str, prefix: str, config: FormatterConfig = None):
         config = config or FormatterConfig()
         fc = {'type': 'FeatureCollection', 'features': []}
+        nodes = []
+        referenced_nodes = set()
         for file, location in osm_files.items():
             geojson_path = Path(location)
             if geojson_path.exists():
@@ -158,7 +175,24 @@ class OSWHelper:
                             )
                             continue
                         fc['features'].append(cleaned_feature)
+
+                        properties = cleaned_feature.get('properties') or {}
+                        geometry_type = (cleaned_feature.get('geometry') or {}).get('type')
+                        referenced_nodes.update(
+                            properties[key] for key in ('_u_id', '_v_id') if properties.get(key)
+                        )
+                        referenced_nodes.update(properties.get('_w_id') or [])
+                        if file == 'nodes':
+                            nodes.append(properties)
+                        elif (file, geometry_type) in {('edges', 'LineString'), ('zones', 'Polygon')}:
+                            if is_custom_feature(file, properties):
+                                properties[DATASET_TAG] = file
                 os.remove(geojson_path)
+        # A node on an edge or zone is recognised by its place in the network.
+        for properties in nodes:
+            if properties.get('_id') not in referenced_nodes and is_custom_feature('nodes', properties):
+                properties[DATASET_TAG] = 'nodes'
+
         output_path = Path(output, f'{prefix}.graph.all.geojson')
         with open(output_path, 'w') as f:
             json.dump(fc, f)

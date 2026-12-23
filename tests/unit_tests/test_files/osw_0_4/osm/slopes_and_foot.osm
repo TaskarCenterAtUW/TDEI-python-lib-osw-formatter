@@ -1,0 +1,49 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Running and cross slopes in several units, and explicit foot access -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="1" version="1" lat="47.61" lon="-122.31" />
+  <node id="2" version="1" lat="47.61" lon="-122.309" />
+  <node id="3" version="1" lat="47.6101" lon="-122.31" />
+  <node id="4" version="1" lat="47.6101" lon="-122.309" />
+  <node id="5" version="1" lat="47.6102" lon="-122.31" />
+  <node id="6" version="1" lat="47.6102" lon="-122.309" />
+  <node id="7" version="1" lat="47.6103" lon="-122.31" />
+  <node id="8" version="1" lat="47.6103" lon="-122.309" />
+  <node id="9" version="1" lat="47.6104" lon="-122.31" />
+  <node id="10" version="1" lat="47.6104" lon="-122.309" />
+  <way id="701" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <tag k="highway" v="footway" />
+    <tag k="incline" v="0.05" />
+    <tag k="incline:across" v="0.02" />
+  </way>
+  <way id="702" version="1">
+    <nd ref="3" />
+    <nd ref="4" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="sidewalk" />
+    <tag k="incline" v="-8.3%" />
+    <tag k="incline:across" v="-2 %" />
+  </way>
+  <way id="703" version="1">
+    <nd ref="5" />
+    <nd ref="6" />
+    <tag k="highway" v="pedestrian" />
+    <tag k="foot" v="no" />
+  </way>
+  <way id="704" version="1">
+    <nd ref="7" />
+    <nd ref="8" />
+    <tag k="highway" v="tertiary" />
+    <tag k="foot" v="designated" />
+    <tag k="incline:across" v="0.01" />
+  </way>
+  <way id="705" version="1">
+    <nd ref="9" />
+    <nd ref="10" />
+    <tag k="highway" v="steps" />
+    <tag k="foot" v="no" />
+    <tag k="incline" v="up" />
+  </way>
+</osm>

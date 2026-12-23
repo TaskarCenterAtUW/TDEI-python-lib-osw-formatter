@@ -1,0 +1,34 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- A cycleway that crosses a residential road mid-way, and a track that starts at the end of the road -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="1" version="1" lat="47.61" lon="-122.31" />
+  <node id="2" version="1" lat="47.61" lon="-122.3095" />
+  <node id="3" version="1" lat="47.61" lon="-122.309" />
+  <node id="4" version="1" lat="47.6095" lon="-122.3095" />
+  <node id="5" version="1" lat="47.6105" lon="-122.3095" />
+  <node id="6" version="1" lat="47.61" lon="-122.3085" />
+  <way id="301" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <nd ref="3" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Pine St" />
+    <tag k="bike_lane:right" v="no" />
+  </way>
+  <way id="302" version="1">
+    <nd ref="4" />
+    <nd ref="2" />
+    <nd ref="5" />
+    <tag k="highway" v="cycleway" />
+    <tag k="surface" v="asphalt" />
+    <tag k="width" v="3" />
+    <tag k="foot" v="designated" />
+  </way>
+  <way id="303" version="1">
+    <nd ref="3" />
+    <nd ref="6" />
+    <tag k="highway" v="track" />
+    <tag k="surface" v="gravel" />
+    <tag k="sideslope:right" v="yes" />
+  </way>
+</osm>
