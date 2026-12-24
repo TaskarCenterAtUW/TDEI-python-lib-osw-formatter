@@ -86,7 +86,7 @@ OSM → OSW output follows OSW schema 0.4. OSW → OSM accepts 0.2, 0.3 and 0.4 
 
 Values are not converted either: a slope with a unit, such as `incline=5%`, is kept as `ext:incline=5%`.
 
-OSW → OSM adds an internal `_dataset` tag to custom edges, custom zones and nodes that belong to no edge or zone. OSM has no other way to tell them from custom lines, polygons and points, and OSM → OSW uses it to restore them.
+OSM cannot tell custom edges, custom zones and standalone nodes from custom lines, polygons and points. After OSW → OSM → OSW they come back as custom lines, polygons and points, with `foot` kept as `ext:foot`.
 
 Roadside fields such as `bike_lane:left:width` are kept on roadway edges only. Values the schema does not allow are preserved under `ext:*`.
 

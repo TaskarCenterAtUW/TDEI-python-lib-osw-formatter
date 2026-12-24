@@ -9,7 +9,7 @@
 - Accept the `chipseal` and `sand` surfaces.
 - Keep a valid `foot` value, such as `foot=no`, on footways, steps, pedestrian roads, living streets and pedestrian zones instead of always writing `yes`.
 - Preserve out-of-range `width`, `incline` and `step_count` values, and `opening_hours` on woods, under `ext:*` instead of failing the whole conversion.
-- Return custom edges, custom zones and standalone nodes to their own datasets on a round trip. OSW → OSM records the source dataset of these features in an internal `_dataset` tag, which is not written to OSW output.
+- Keep custom edges that have a `foot` value when converting OSW → OSM → OSW. They come back as custom lines with `ext:foot` instead of being dropped.
 - Keep closed ways that meet no other way as a single closed edge instead of dropping them.
 - Keep platforms mapped as ways as custom lines.
 - Fix OSW → OSM dropping an `ext:*` value, such as `ext:incline=up` on steps, when another feature in the dataset uses the plain field.

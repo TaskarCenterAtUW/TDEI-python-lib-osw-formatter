@@ -307,6 +307,11 @@ class TestConversion(unittest.IsolatedAsyncioTestCase):
                     tags.pop('ext:area', None)
                 if 'ext:key' in tags:
                     actual[tags.pop('ext:key')] = (name, tags)
+        # OSM cannot tell these custom features from custom points, lines and polygons.
+        custom = {'nodes': 'points', 'edges': 'lines', 'zones': 'polygons'}
+        for key, (dataset, tags) in expected.items():
+            if dataset in custom and not set(tags) - {'foot'}:
+                expected[key] = (custom[dataset], {f'ext:{name}': value for name, value in tags.items()})
         implied_foot = ('footway', 'steps', 'pedestrian', 'living_street')
         for dataset, tags in expected.values():
             if tags.get('highway') in implied_foot:

@@ -18,13 +18,6 @@ ROADSIDE_PREFIXES = (
     "sideslope:",
 )
 
-# OSM cannot tell a custom edge, zone or node from a custom line, polygon or
-# point. OSW -> OSM records the source dataset in this internal tag, like `_id`,
-# and OSM -> OSW reads it back. It is never written to OSW output.
-DATASET_TAG = "_dataset"
-# Fields, besides ext:*, that the custom features of each dataset may carry.
-CUSTOM_FIELDS = {"edges": {"foot"}, "zones": {"foot"}, "nodes": set()}
-
 
 @lru_cache(maxsize=None)
 def _schema_enum_values(dataset, discriminator, feature_type, property_name):
@@ -206,23 +199,6 @@ def _feature_tags(tags):
     }
 
 
-def is_custom_feature(dataset, tags):
-    """Whether tags hold nothing but what a custom feature of this dataset may."""
-    return all(
-        str(key).startswith("ext:") or key in CUSTOM_FIELDS[dataset]
-        for key in _feature_tags(tags)
-    )
-
-
-def _is_marked_custom(dataset, tags):
-    return _tag_value(tags, DATASET_TAG) == dataset and is_custom_feature(dataset, tags)
-
-
-def _normalize_marked_custom(dataset, tags):
-    keep_keys = {"foot": foot} if "foot" in CUSTOM_FIELDS[dataset] else {}
-    return {**_normalize(tags, keep_keys, {}, dataset=dataset), DATASET_TAG: dataset}
-
-
 def _has_only_ext_tags(tags):
     if not tags:
         return False
@@ -248,7 +224,6 @@ class OSWWayNormalizer:
             or self.is_alley()
             or self.is_parking_aisle()
             or self.is_road()
-            or self.is_custom()
         )
 
     @staticmethod
@@ -280,8 +255,6 @@ class OSWWayNormalizer:
             return self._normalize_service_road()
         elif self.is_road():
             return self._normalize_road()
-        elif self.is_custom():
-            return _normalize_marked_custom("edges", self.tags)
         else:
             raise ValueError("This is an invalid way")
     
@@ -392,9 +365,6 @@ class OSWWayNormalizer:
     def is_living_street(self):
         return _tag_value(self.tags, "highway") == "living_street"
     
-    def is_custom(self):
-        return _is_marked_custom("edges", self.tags)
-
     def is_cycleway(self):
         return _tag_value(self.tags, "highway") == "cycleway"
 
@@ -428,7 +398,7 @@ class OSWNodeNormalizer:
         self.tags = tags
 
     def filter(self):
-        return self.is_kerb() or self.is_custom()
+        return self.is_kerb()
 
     @staticmethod
     def osw_node_filter(tags):
@@ -437,8 +407,6 @@ class OSWNodeNormalizer:
     def normalize(self):
         if self.is_kerb():
             return self._normalize_kerb()
-        elif self.is_custom():
-            return _normalize_marked_custom("nodes", self.tags)
         else:
             raise ValueError("This is an invalid node")
 
@@ -455,9 +423,6 @@ class OSWNodeNormalizer:
         
         new_tags = self._normalize_node({**generic_keep_keys, **keep_keys}, {**generic_defaults, **defaults})
         return new_tags
-
-    def is_custom(self):
-        return _is_marked_custom("nodes", self.tags)
 
     def is_kerb(self):
         kerb_value = _tag_value(self.tags, "kerb")
@@ -563,8 +528,6 @@ class OSWPointNormalizer:
         return _tag_value(self.tags, "public_transport") == "shelter"
 
     def is_custom(self):
-        if _is_marked_custom("nodes", self.tags):
-            return False
         tag_dict = _feature_tags(self.tags)
         return _has_only_ext_tags(tag_dict)
     
@@ -622,11 +585,9 @@ class OSWLineNormalizer:
         )
 
     def is_custom(self):
-        if _is_marked_custom("edges", self.tags) or _is_marked_custom("zones", self.tags):
-            return False
         tag_dict = _feature_tags(self.tags)
         # Custom lines have no foot field. A way carrying one, such as a custom
-        # edge exported before `_dataset` existed, keeps it as ext:foot.
+        # OSW edge exported to OSM, keeps it as ext:foot.
         return _has_only_ext_tags({key: value for key, value in tag_dict.items() if key != "foot"})
     
 class OSWPolygonNormalizer:
@@ -687,8 +648,6 @@ class OSWPolygonNormalizer:
         return _tag_value(self.tags, "public_transport") == "shelter"
 
     def is_custom(self):
-        if _is_marked_custom("edges", self.tags) or _is_marked_custom("zones", self.tags):
-            return False
         tag_dict = _feature_tags(self.tags)
         # Polygon parsing only calls this normalizer for closed OSM areas. Let
         # unsupported source tags reach ``normalize()``, where they are safely
@@ -704,7 +663,7 @@ class OSWZoneNormalizer:
         self.tags = tags
 
     def filter(self):
-        return self.is_pedestrian() or self.is_custom()
+        return self.is_pedestrian()
     
     @staticmethod
     def osw_zone_filter(tags):
@@ -713,8 +672,6 @@ class OSWZoneNormalizer:
     def normalize(self):
         if self.is_pedestrian():
             return self._normalize_zone({"highway": str, "surface": (lambda value, tags: _enum_value("zones", "surface", value)), "foot": foot, "name": str, "description": str})
-        elif self.is_custom():
-            return _normalize_marked_custom("zones", self.tags)
         else:
             raise ValueError("This is an invalid zone")
     
@@ -727,9 +684,6 @@ class OSWZoneNormalizer:
     
     def is_pedestrian(self):
         return _tag_value(self.tags, "highway") == "pedestrian"
-
-    def is_custom(self):
-        return _is_marked_custom("zones", self.tags)
 
 
 def check_nan_and_raise(tag_type, temp):

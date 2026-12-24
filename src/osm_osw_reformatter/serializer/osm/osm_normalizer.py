@@ -3,7 +3,7 @@ import math
 import ogr2osm
 
 from ...config import FormatterConfig
-from ..osw.osw_normalizer import DATASET_TAG, _property_enum_values, roadside_fields
+from ..osw.osw_normalizer import _property_enum_values, roadside_fields
 
 
 class OSMNormalizer(ogr2osm.TranslationBase):
@@ -21,7 +21,6 @@ class OSMNormalizer(ogr2osm.TranslationBase):
     }
 
     OSM_ALLOWED_TAGS = {
-        DATASET_TAG,
         '_id',
         '_u_id',
         '_v_id',

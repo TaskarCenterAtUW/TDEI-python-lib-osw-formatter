@@ -320,15 +320,28 @@ class TestOSWScenarios(ScenarioTestCase):
         ])
 
     def test_custom_features(self):
-        # _dataset marks the kinds that OSM alone could not tell apart.
+        # Tags are copied as they are; nothing records the source dataset.
         self.check('custom_features', [
-            ('node', {'ext:kind': 'node', '_dataset': 'nodes'}),
+            ('node', {'ext:kind': 'node'}),
             ('node', {'ext:kind': 'point'}),
-            ('way', {'ext:kind': 'edge', 'foot': 'no', '_dataset': 'edges'}),
+            ('way', {'ext:kind': 'edge', 'foot': 'no'}),
             ('way', {'ext:kind': 'line'}),
-            ('way', {'ext:kind': 'zone', 'foot': 'yes', '_dataset': 'zones'}),
+            ('way', {'ext:kind': 'zone', 'foot': 'yes'}),
             ('way', {'ext:kind': 'polygon'}),
         ])
+
+    async def test_custom_features_come_back_as_points_lines_and_polygons(self):
+        # OSM cannot tell a custom node, edge or zone from a custom point, line or polygon.
+        source = FIXTURES / 'osw' / 'custom_features.zip'
+        actual, _ = await self.to_osw(self.to_osm(source))
+        self.assertEqual(tagged(actual), tagged({
+            dataset: [{'properties': properties} for properties in features]
+            for dataset, features in {
+                'points': [{'ext:kind': 'node'}, {'ext:kind': 'point'}],
+                'lines': [{'ext:kind': 'edge', 'ext:foot': 'no'}, {'ext:kind': 'line'}],
+                'polygons': [{'ext:kind': 'zone', 'ext:foot': 'yes'}, {'ext:kind': 'polygon'}],
+            }.items()
+        }))
 
     async def test_dataset_words_in_the_file_name_lose_nothing(self):
         source = FIXTURES / 'osw' / 'areas.zip'
@@ -359,6 +372,8 @@ class TestOSWScenarios(ScenarioTestCase):
     async def test_every_file_comes_back_unchanged(self):
         """The 0.3 file comes back with the same features, as 0.4."""
         for path in OSW_FILES:
+            if path.stem == 'custom_features':  # has its own test above
+                continue
             with self.subTest(file=path.name):
                 source = read_zip(path)
                 actual, _ = await self.to_osw(self.to_osm(path, path.stem), f'{path.stem}_back')
