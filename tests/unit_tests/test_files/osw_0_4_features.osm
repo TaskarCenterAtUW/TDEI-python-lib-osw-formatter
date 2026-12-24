@@ -1,0 +1,313 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<osm version="0.6" generator="osw-0.4-synthetic">
+  <node id="1" version="1" lat="47.6000" lon="-122.3100" />
+  <node id="2" version="1" lat="47.6000" lon="-122.3090" />
+  <node id="3" version="1" lat="47.6010" lon="-122.3100" />
+  <node id="4" version="1" lat="47.6010" lon="-122.3090" />
+  <node id="5" version="1" lat="47.6020" lon="-122.3100" />
+  <node id="6" version="1" lat="47.6020" lon="-122.3090" />
+  <node id="7" version="1" lat="47.6030" lon="-122.3100" />
+  <node id="8" version="1" lat="47.6030" lon="-122.3090" />
+  <node id="9" version="1" lat="47.6040" lon="-122.3100" />
+  <node id="10" version="1" lat="47.6040" lon="-122.3090" />
+  <node id="11" version="1" lat="47.6050" lon="-122.3100" />
+  <node id="12" version="1" lat="47.6050" lon="-122.3090" />
+  <node id="13" version="1" lat="47.6060" lon="-122.3100" />
+  <node id="14" version="1" lat="47.6060" lon="-122.3090" />
+  <node id="15" version="1" lat="47.6070" lon="-122.3100" />
+  <node id="16" version="1" lat="47.6070" lon="-122.3090" />
+  <node id="17" version="1" lat="47.6080" lon="-122.3100" />
+  <node id="18" version="1" lat="47.6080" lon="-122.3090" />
+  <node id="19" version="1" lat="47.6090" lon="-122.3100" />
+  <node id="20" version="1" lat="47.6090" lon="-122.3090" />
+  <node id="21" version="1" lat="47.6100" lon="-122.3100" />
+  <node id="22" version="1" lat="47.6100" lon="-122.3090" />
+  <node id="23" version="1" lat="47.6110" lon="-122.3100" />
+  <node id="24" version="1" lat="47.6110" lon="-122.3090" />
+  <node id="25" version="1" lat="47.6120" lon="-122.3100" />
+  <node id="26" version="1" lat="47.6120" lon="-122.3090" />
+  <node id="27" version="1" lat="47.6130" lon="-122.3100" />
+  <node id="28" version="1" lat="47.6130" lon="-122.3090" />
+  <node id="29" version="1" lat="47.6140" lon="-122.3100" />
+  <node id="30" version="1" lat="47.6140" lon="-122.3090" />
+  <node id="31" version="1" lat="47.6150" lon="-122.3100" />
+  <node id="32" version="1" lat="47.6150" lon="-122.3090" />
+  <node id="101" version="1" lat="47.7000" lon="-122.3100">
+    <tag k="amenity" v="bicycle_parking" />
+  </node>
+  <node id="102" version="1" lat="47.7000" lon="-122.3090">
+    <tag k="man_made" v="street_cabinet" />
+  </node>
+  <node id="103" version="1" lat="47.7000" lon="-122.3080">
+    <tag k="public_transport" v="platform" />
+    <tag k="highway" v="bus_stop" />
+  </node>
+  <node id="104" version="1" lat="47.7000" lon="-122.3070">
+    <tag k="public_transport" v="shelter" />
+  </node>
+  <node id="201" version="1" lat="47.7100" lon="-122.3100" />
+  <node id="202" version="1" lat="47.7100" lon="-122.3099" />
+  <node id="203" version="1" lat="47.7101" lon="-122.3099" />
+  <node id="204" version="1" lat="47.7101" lon="-122.3100" />
+  <way id="1001" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <tag k="highway" v="primary" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1002" version="1">
+    <nd ref="3" />
+    <nd ref="4" />
+    <tag k="highway" v="secondary" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1003" version="1">
+    <nd ref="5" />
+    <nd ref="6" />
+    <tag k="highway" v="tertiary" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1004" version="1">
+    <nd ref="7" />
+    <nd ref="8" />
+    <tag k="highway" v="residential" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1005" version="1">
+    <nd ref="9" />
+    <nd ref="10" />
+    <tag k="highway" v="service" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1006" version="1">
+    <nd ref="11" />
+    <nd ref="12" />
+    <tag k="highway" v="trunk" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1007" version="1">
+    <nd ref="13" />
+    <nd ref="14" />
+    <tag k="highway" v="unclassified" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1008" version="1">
+    <nd ref="15" />
+    <nd ref="16" />
+    <tag k="highway" v="track" />
+    <tag k="surface" v="sand" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1009" version="1">
+    <nd ref="17" />
+    <nd ref="18" />
+    <tag k="highway" v="living_street" />
+    <tag k="foot" v="designated" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1010" version="1">
+    <nd ref="19" />
+    <nd ref="20" />
+    <tag k="highway" v="pedestrian" />
+    <tag k="foot" v="permissive" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1011" version="1">
+    <nd ref="21" />
+    <nd ref="22" />
+    <tag k="highway" v="service" />
+    <tag k="service" v="driveway" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1012" version="1">
+    <nd ref="23" />
+    <nd ref="24" />
+    <tag k="highway" v="service" />
+    <tag k="service" v="alley" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1013" version="1">
+    <nd ref="25" />
+    <nd ref="26" />
+    <tag k="highway" v="service" />
+    <tag k="service" v="parking_aisle" />
+    <tag k="sidewalk:left" v="separate" />
+    <tag k="sidewalk:right" v="no" />
+    <tag k="roadside:left" v="yes" />
+    <tag k="roadside:left:total_width" v="3.5" />
+    <tag k="bike_lane:right" v="yes" />
+    <tag k="bike_lane:right:width" v="unknown" />
+    <tag k="bike_lane:right:separation" v="painted_line" />
+    <tag k="paved_shoulder:left" v="yes" />
+    <tag k="paved_shoulder:left:surface" v="chipseal" />
+    <tag k="paved_shoulder:left:width" v="1.8" />
+    <tag k="unpaved_shoulder:right:incline" v="-0.05" />
+    <tag k="sideslope:right:cross_slope" v="-0.02" />
+  </way>
+  <way id="1014" version="1">
+    <nd ref="27" />
+    <nd ref="28" />
+    <tag k="highway" v="cycleway" />
+    <tag k="surface" v="chipseal" />
+    <tag k="width" v="2.5" />
+    <tag k="incline" v="0.03" />
+    <tag k="cross_slope" v="0.02" />
+    <tag k="name" v="Trail" />
+  </way>
+  <way id="1015" version="1">
+    <nd ref="29" />
+    <nd ref="30" />
+    <tag k="highway" v="residential" />
+    <tag k="name" v="Invalid roadside" />
+    <tag k="bike_lane:left:width" v="900" />
+    <tag k="paved_shoulder:left:separation" v="foo" />
+    <tag k="sidewalk:left" v="yes" />
+  </way>
+  <way id="1016" version="1">
+    <nd ref="31" />
+    <nd ref="32" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="sidewalk" />
+    <tag k="bike_lane:left" v="yes" />
+  </way>
+  <way id="2001" version="1">
+    <nd ref="201" />
+    <nd ref="202" />
+    <nd ref="203" />
+    <nd ref="204" />
+    <nd ref="201" />
+    <tag k="public_transport" v="shelter" />
+  </way>
+</osm>

@@ -5,6 +5,7 @@ import zipfile
 import asyncio
 from typing import List
 from pathlib import Path
+from python_osw_validation.extracted_data_validator import dataset_key_for_filename
 from ...config import FormatterConfig
 from ...serializer.geometry_cleanup import clean_feature_geometry
 from ...serializer.osm.osm_graph import OSMGraph
@@ -119,15 +120,29 @@ class OSWHelper:
         with zipfile.ZipFile(zip_file, 'r') as zip_ref:
             zip_ref.extractall(output)
             extracted_files = zip_ref.namelist()
-            optional_files = ['nodes', 'edges', 'points', 'lines', 'zones', 'polygons']
-            file_locations = {}
+            datasets = ['nodes', 'edges', 'points', 'lines', 'zones', 'polygons']
+            named, unrecognised = {}, []
 
-            for optional_file in optional_files:
-                for extracted_file in extracted_files:
-                    if '__MACOSX' in extracted_file:
-                        continue
-                    if optional_file.lower() in extracted_file.lower():
-                        file_locations[optional_file] = f'{output}/{extracted_file}'
+            for extracted_file in extracted_files:
+                basename = Path(extracted_file).name
+                if '__MACOSX' in extracted_file or extracted_file.endswith('/'):
+                    continue
+                dataset = dataset_key_for_filename(basename)
+                if dataset is not None:
+                    named[dataset] = f'{output}/{extracted_file}'
+                elif Path(basename).suffix.lower() in ('', '.geojson'):
+                    unrecognised.append((basename.lower(), f'{output}/{extracted_file}'))
+
+            # Names the validator does not accept, such as `my_nodes.geojson`,
+            # only get here when input validation is off. They may fill a gap but
+            # never replace a file that is named for its dataset.
+            for dataset in datasets:
+                for basename, location in unrecognised:
+                    if dataset not in named and dataset in basename:
+                        named[dataset] = location
+
+            # Keep a fixed order, whatever order the zip lists its files in.
+            file_locations = {dataset: named[dataset] for dataset in datasets if dataset in named}
 
             gc.collect()
             return file_locations

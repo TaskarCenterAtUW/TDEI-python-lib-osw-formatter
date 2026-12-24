@@ -1,0 +1,48 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Every OSW 0.4 point type, and an amenity=shelter that is not one -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="401" version="1" lat="47.61" lon="-122.31">
+    <tag k="amenity" v="bicycle_parking" />
+    <tag k="capacity" v="8" />
+  </node>
+  <node id="402" version="1" lat="47.61" lon="-122.3099">
+    <tag k="man_made" v="street_cabinet" />
+  </node>
+  <node id="403" version="1" lat="47.61" lon="-122.3098">
+    <tag k="public_transport" v="platform" />
+    <tag k="highway" v="bus_stop" />
+  </node>
+  <node id="404" version="1" lat="47.61" lon="-122.3097">
+    <tag k="public_transport" v="shelter" />
+  </node>
+  <node id="405" version="1" lat="47.61" lon="-122.3096">
+    <tag k="amenity" v="bench" />
+  </node>
+  <node id="406" version="1" lat="47.61" lon="-122.3095">
+    <tag k="amenity" v="waste_basket" />
+  </node>
+  <node id="407" version="1" lat="47.61" lon="-122.3094">
+    <tag k="power" v="pole" />
+  </node>
+  <node id="408" version="1" lat="47.61" lon="-122.3093">
+    <tag k="emergency" v="fire_hydrant" />
+  </node>
+  <node id="409" version="1" lat="47.61" lon="-122.3092">
+    <tag k="man_made" v="manhole" />
+  </node>
+  <node id="410" version="1" lat="47.61" lon="-122.3091">
+    <tag k="barrier" v="bollard" />
+  </node>
+  <node id="411" version="1" lat="47.61" lon="-122.309">
+    <tag k="highway" v="street_lamp" />
+  </node>
+  <node id="412" version="1" lat="47.61" lon="-122.3089">
+    <tag k="natural" v="tree" />
+    <tag k="leaf_type" v="broadleaved" />
+    <tag k="leaf_cycle" v="deciduous" />
+  </node>
+  <node id="413" version="1" lat="47.61" lon="-122.3088">
+    <tag k="amenity" v="shelter" />
+    <tag k="shelter_type" v="public_transport" />
+  </node>
+</osm>

@@ -3,7 +3,7 @@ import math
 import ogr2osm
 
 from ...config import FormatterConfig
-from ..osw.osw_normalizer import _property_enum_values
+from ..osw.osw_normalizer import _property_enum_values, roadside_fields
 
 
 class OSMNormalizer(ogr2osm.TranslationBase):
@@ -30,6 +30,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
         'barrier',
         'building',
         'climb',
+        'cross_slope',
         'crossing:markings',
         'description',
         'emergency',
@@ -47,6 +48,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
         'natural',
         'opening_hours',
         'power',
+        'public_transport',
         'service',
         'step_count',
         'surface',
@@ -65,6 +67,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
         # these let the endpoints be restored from the OSW references instead.
         self._nodes_by_osw_id = {}
         self._way_endpoints = {}
+        self._allowed_tags = self.OSM_ALLOWED_TAGS.union(roadside_fields())
 
     def merge_tags(self, geometry_type, tags_existing_geometry, tags_new_geometry):
         """Decide whether two geometries at the same location become one.
@@ -92,7 +95,9 @@ class OSMNormalizer(ogr2osm.TranslationBase):
 
     def _stash_ext(self, tags, key, value):
         """Preserve non-compliant values under an ext: namespace."""
-        if value is None:
+        # OGR gives every feature each field used anywhere in the dataset, empty
+        # when the feature has no value. That must not replace a real ext: tag.
+        if value is None or value == '':
             return
         try:
             if isinstance(value, (dict, list)):
@@ -149,7 +154,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
             if isinstance(value, (dict, list)):
                 self._stash_ext(tags, key, value)
                 tags.pop(key, None)
-            elif key not in self.OSM_ALLOWED_TAGS and not key.startswith('ext:'):
+            elif key not in self._allowed_tags and not key.startswith('ext:'):
                 # Preserve unknown/non-compliant fields as ext: tags
                 self._stash_ext(tags, key, value)
                 tags.pop(key, None)
@@ -172,16 +177,16 @@ class OSMNormalizer(ogr2osm.TranslationBase):
                 self._stash_ext(tags, 'climb', tags.get('climb'))
                 tags.pop('climb', '')
 
-        if 'incline' in tags:
+        for key in ('incline', 'cross_slope'):
+            if key not in tags:
+                continue
+            value = tags.pop(key)
             try:
-                incline_val = float(str(tags['incline']))
+                # Normalise numeric values by casting to string
+                tags[key] = str(float(str(value)))
             except (ValueError, TypeError):
-                # Preserve invalid incline as extension
-                self._stash_ext(tags, 'incline', tags.get('incline'))
-                tags.pop('incline', '')
-            else:
-                # Normalise numeric incline values by casting to string
-                tags['incline'] = str(incline_val)
+                # Preserve invalid values as extension
+                self._stash_ext(tags, key, value)
 
         self._check_datatypes(tags)
 

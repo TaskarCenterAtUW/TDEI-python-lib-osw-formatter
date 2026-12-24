@@ -1,4 +1,5 @@
 import os
+import tempfile
 import zipfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -9,6 +10,7 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUTPUT_DIR = os.path.join(os.path.dirname(os.path.dirname(ROOT_DIR)), 'output')
 TEST_ZIP_FILE = os.path.join(ROOT_DIR, 'test_files/test_roundtrip.zip')
 TEST_XML_FILE = os.path.join(ROOT_DIR, 'test_files/test_roundtrip.xml')
+TEST_OSW_0_4_FILE = os.path.join(ROOT_DIR, 'test_files/osw_0_4_features.osm')
 
 ### Helper to parse OSM XML and return all node and way elements ###
 def parse_osm_file(xml_path):
@@ -128,4 +130,59 @@ class TestXMLRoundTrip(unittest.IsolatedAsyncioTestCase):
         formatter.cleanup()
 
 ################################################################################
+# Test 3: OSW 0.4 features and roadside fields survive OSM → OSW → OSM
+################################################################################
 
+class TestOSW04RoundTrip(unittest.IsolatedAsyncioTestCase):
+
+    # Tags the formatter keeps under ext:* because OSW 0.4 has no valid place for them
+    EXTENSION_TAGS = {
+        ('highway', 'bus_stop'),
+        ('bike_lane:left:width', '900'),
+        ('paved_shoulder:left:separation', 'foo'),
+        ('sidewalk:left', 'yes'),
+        ('bike_lane:left', 'yes'),
+    }
+
+    @staticmethod
+    def tag_sets(elements):
+        result = []
+        for element in elements:
+            tags = set()
+            for tag in element.findall('tag'):
+                key, value = tag.get('k'), tag.get('v')
+                if key in ('_id', 'ext:osm_id'):
+                    continue
+                try:
+                    value = str(float(value))
+                except ValueError:
+                    pass
+                tags.add((key, value))
+            if tags:
+                result.append(tuple(sorted(tags)))
+        return sorted(result)
+
+    def expected(self, elements):
+        for element in elements:
+            for tag in element.findall('tag'):
+                if (tag.get('k'), tag.get('v')) in self.EXTENSION_TAGS:
+                    tag.set('k', 'ext:' + tag.get('k'))
+        return self.tag_sets(elements)
+
+    async def test_osw_0_4_roundtrip(self):
+        with tempfile.TemporaryDirectory() as workdir:
+            osw = await Formatter(workdir=workdir, file_path=TEST_OSW_0_4_FILE, prefix='osw04').osm2osw()
+            self.assertTrue(osw.status, osw.error)
+            zip_path = os.path.join(workdir, 'osw04.zip')
+            with zipfile.ZipFile(zip_path, 'w') as archive:
+                for path in osw.generated_files:
+                    archive.write(path, os.path.basename(path))
+            osm = Formatter(workdir=workdir, file_path=zip_path, prefix='osm04').osw2osm()
+            self.assertTrue(osm.status, osm.error)
+
+            source_nodes, source_ways = parse_osm_file(TEST_OSW_0_4_FILE)
+            nodes, ways = parse_osm_file(osm.generated_files)
+            self.assertEqual(self.tag_sets(nodes), self.expected(source_nodes))
+            self.assertEqual(self.tag_sets(ways), self.expected(source_ways))
+
+################################################################################

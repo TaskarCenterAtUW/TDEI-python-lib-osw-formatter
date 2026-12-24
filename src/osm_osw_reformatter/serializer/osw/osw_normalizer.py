@@ -5,7 +5,18 @@ from functools import lru_cache
 
 from python_osw_validation import DEFAULT_DATASET_SCHEMAS
 
-OSW_SCHEMA_ID = "https://sidewalks.washington.edu/opensidewalks/0.3/schema.json"
+OSW_SCHEMA_ID = "https://sidewalks.washington.edu/opensidewalks/0.4/schema.json"
+
+# Side-specific fields that OSW 0.4 allows on roadway edges only. The fields
+# themselves, and their allowed values, are read from the bundled schema.
+ROADSIDE_PREFIXES = (
+    "sidewalk:",
+    "roadside:",
+    "bike_lane:",
+    "paved_shoulder:",
+    "unpaved_shoulder:",
+    "sideslope:",
+)
 
 
 @lru_cache(maxsize=None)
@@ -41,15 +52,44 @@ def _schema_enum_values(dataset, discriminator, feature_type, property_name):
     return values
 
 
+def _inline_refs(node, definitions):
+    """Replace local ``#/definitions/...`` references with their target."""
+    if isinstance(node, list):
+        return [_inline_refs(item, definitions) for item in node]
+    if not isinstance(node, dict):
+        return node
+    if "$ref" in node:
+        return _inline_refs(definitions[node["$ref"].rsplit("/", 1)[-1]], definitions)
+    return {key: _inline_refs(value, definitions) for key, value in node.items()}
+
+
+def _merge_properties(branches):
+    """Combine the fields of every feature type, uniting the enums they share."""
+    merged = {}
+    for branch in branches:
+        for name, definition in branch.get("properties", {}).items():
+            known = merged.setdefault(name, dict(definition))
+            if "enum" in known and "enum" in definition:
+                known["enum"] = list(dict.fromkeys([*known["enum"], *definition["enum"]]))
+    return merged
+
+
 @lru_cache(maxsize=None)
 def _dataset_property_schema(dataset):
+    """Describe a dataset's feature properties.
+
+    OSW 0.4 schemas define each feature type separately. ``anyOf`` holds those
+    types with references resolved; ``properties`` holds their combined fields.
+    """
     try:
         with open(DEFAULT_DATASET_SCHEMAS[dataset], encoding="utf-8") as schema_file:
             schema = json.load(schema_file)
-        properties = schema["properties"]["features"]["items"]["properties"]["properties"]
-        if not isinstance(properties.get("anyOf"), list):
+        definitions = schema.get("definitions", {})
+        items = _inline_refs(schema["properties"]["features"]["items"], definitions)
+        if not isinstance(items.get("anyOf"), list):
             raise ValueError("Missing feature-specific anyOf branches")
-        return properties
+        branches = [branch["properties"]["properties"] for branch in items["anyOf"]]
+        return {"properties": _merge_properties(branches), "anyOf": branches}
     except (OSError, ValueError, KeyError, TypeError) as error:
         # _normalize treats ValueError/KeyError as bad input tags. A broken
         # schema is a conversion failure, so it must not take that path.
@@ -67,6 +107,44 @@ def _property_enum_values(dataset, property_name):
 def _enum_value(dataset, property_name, value):
     value = value.lower()
     return value if value in _property_enum_values(dataset, property_name) else None
+
+
+def _within_limits(definition, number):
+    return math.isfinite(number) and (
+        definition.get("minimum", -math.inf) <= number <= definition.get("maximum", math.inf)
+    )
+
+
+def _number_value(dataset, property_name, value):
+    """Read a number within the schema limits, or a keyword such as "unknown"."""
+    definition = _dataset_property_schema(dataset)["properties"][property_name]
+    keywords = {option["const"] for option in definition.get("anyOf", []) if "const" in option}
+    text = str(value).strip().lower()
+    if text in keywords:
+        return text
+    try:
+        number = float(text)
+    except ValueError:
+        return None
+    return number if _within_limits(definition, number) else None
+
+
+def roadside_fields():
+    return [
+        name for name in _dataset_property_schema("edges")["properties"]
+        if name.startswith(ROADSIDE_PREFIXES)
+    ]
+
+
+def _roadside_rule(name):
+    if "enum" in _dataset_property_schema("edges")["properties"][name]:
+        return lambda tag_value, tags: _enum_value("edges", name, tag_value)
+    return lambda tag_value, tags: _number_value("edges", name, tag_value)
+
+
+@lru_cache(maxsize=None)
+def _roadside_rules():
+    return {name: _roadside_rule(name) for name in roadside_fields()}
 
 
 def _leaf_value(property_name, tag_value, tags):
@@ -141,6 +219,7 @@ class OSWWayNormalizer:
             or self.is_stairs()
             or self.is_pedestrian()
             or self.is_living_street()
+            or self.is_cycleway()
             or self.is_driveway()
             or self.is_alley()
             or self.is_parking_aisle()
@@ -166,6 +245,8 @@ class OSWWayNormalizer:
             return self._normalize_pedestrian()
         elif self.is_living_street():
             return self._normalize_living_street()
+        elif self.is_cycleway():
+            return self._normalize_way()
         elif self.is_driveway():
             return self._normalize_service_road()
         elif self.is_alley():
@@ -186,6 +267,7 @@ class OSWWayNormalizer:
             "description": str,
             "foot": foot,
             "incline": incline,
+            "cross_slope": cross_slope,
             "length": float,
         }
         generic_defaults = {}
@@ -194,7 +276,7 @@ class OSWWayNormalizer:
         return new_tags
     
     def _normalize_pedestrian(self, keep_keys = {}, defaults = {}):
-        generic_keep_keys = {}
+        generic_keep_keys = _roadside_rules()
         generic_defaults = {"foot": "yes"}
         
         new_tags = self._normalize_way({**generic_keep_keys, **keep_keys}, {**generic_defaults, **defaults})
@@ -236,7 +318,7 @@ class OSWWayNormalizer:
         return new_tags
 
     def _normalize_living_street(self, keep_keys = {}, defaults = {}):
-        generic_keep_keys = {}
+        generic_keep_keys = _roadside_rules()
         generic_defaults = {"foot": "yes"}
         
         new_tags = self._normalize_way({**generic_keep_keys, **keep_keys}, {**generic_defaults, **defaults})
@@ -250,7 +332,7 @@ class OSWWayNormalizer:
         return new_tags
     
     def _normalize_road(self, keep_keys = {}, defaults = {}):
-        generic_keep_keys = {"highway": (lambda tag_value, tags: tag_value.removesuffix("_link")), "maxspeed": ["ext:maxspeed", str]}
+        generic_keep_keys = {**_roadside_rules(), "highway": (lambda tag_value, tags: tag_value.removesuffix("_link")), "maxspeed": ["ext:maxspeed", str]}
         generic_defaults = {}
         
         new_tags = self._normalize_way({**generic_keep_keys, **keep_keys}, {**generic_defaults, **defaults})
@@ -283,6 +365,9 @@ class OSWWayNormalizer:
     def is_living_street(self):
         return _tag_value(self.tags, "highway") == "living_street"
     
+    def is_cycleway(self):
+        return _tag_value(self.tags, "highway") == "cycleway"
+
     def is_driveway(self):
         return (_tag_value(self.tags, "highway") == "service") and (
             _tag_value(self.tags, "service") == "driveway"
@@ -305,6 +390,7 @@ class OSWWayNormalizer:
         return highway in _property_enum_values("edges", "highway") and not (
             pedestrian.is_footway() or pedestrian.is_stairs()
             or pedestrian.is_pedestrian() or pedestrian.is_living_street()
+            or pedestrian.is_cycleway()
         )
 
 class OSWNodeNormalizer:
@@ -359,6 +445,10 @@ class OSWPointNormalizer:
             self.is_bollard()) or (
             self.is_street_lamp()) or (
             self.is_tree()) or (
+            self.is_bicycle_parking()) or (
+            self.is_street_cabinet()) or (
+            self.is_public_transport_shelter()) or (
+            self.is_public_transport_platform()) or (
             self.is_custom())
     
     @staticmethod
@@ -370,9 +460,9 @@ class OSWPointNormalizer:
             return self._normalize_point({"power": str})
         elif self.is_firehydrant():
             return self._normalize_point({"emergency": str})
-        elif self.is_bench() or self.is_waste_basket():
+        elif self.is_bench() or self.is_waste_basket() or self.is_bicycle_parking():
             return self._normalize_point({"amenity": str})
-        elif self.is_manhole():
+        elif self.is_manhole() or self.is_street_cabinet():
             return self._normalize_point({"man_made": str})
         elif self.is_bollard():
             return self._normalize_point({"barrier": str})
@@ -386,6 +476,8 @@ class OSWPointNormalizer:
                     "leaf_type": leaf_type
                 }
             )
+        elif self.is_public_transport_shelter() or self.is_public_transport_platform():
+            return self._normalize_point({"public_transport": str})
         elif self.is_custom():
             return self._normalize_point()
         else:
@@ -423,6 +515,18 @@ class OSWPointNormalizer:
     def is_tree(self):
         return _tag_value(self.tags, "natural") == "tree"
 
+    def is_bicycle_parking(self):
+        return _tag_value(self.tags, "amenity") == "bicycle_parking"
+
+    def is_street_cabinet(self):
+        return _tag_value(self.tags, "man_made") == "street_cabinet"
+
+    def is_public_transport_platform(self):
+        return _tag_value(self.tags, "public_transport") == "platform"
+
+    def is_public_transport_shelter(self):
+        return _tag_value(self.tags, "public_transport") == "shelter"
+
     def is_custom(self):
         tag_dict = _feature_tags(self.tags)
         return _has_only_ext_tags(tag_dict)
@@ -432,7 +536,12 @@ class OSWLineNormalizer:
         self.tags = tags
 
     def filter(self):
-        return (self.is_fence()) or (self.is_tree_row()) or (self.is_custom())
+        return (
+            self.is_fence()
+            or self.is_tree_row()
+            or self.is_public_transport_platform()
+            or self.is_custom()
+        )
     
     @staticmethod
     def osw_line_filter(tags):
@@ -449,7 +558,7 @@ class OSWLineNormalizer:
                     "leaf_type": leaf_type
                 }
             )
-        elif self.is_custom():
+        elif self.is_public_transport_platform() or self.is_custom():
             return self._normalize_line()
         else:
             raise ValueError("This is an invalid line")
@@ -467,16 +576,31 @@ class OSWLineNormalizer:
     def is_tree_row(self):
         return _tag_value(self.tags, "natural") == "tree_row"
 
+    def is_public_transport_platform(self):
+        # OSW only has platform points, so a platform mapped as a way becomes a
+        # custom line, unless it is also a path and so already an edge.
+        return (
+            _tag_value(self.tags, "public_transport") == "platform"
+            and not OSWWayNormalizer(self.tags).filter()
+        )
+
     def is_custom(self):
         tag_dict = _feature_tags(self.tags)
-        return _has_only_ext_tags(tag_dict)
+        # Custom lines have no foot field. A way carrying one, such as a custom
+        # OSW edge exported to OSM, keeps it as ext:foot.
+        return _has_only_ext_tags({key: value for key, value in tag_dict.items() if key != "foot"})
     
 class OSWPolygonNormalizer:
     def __init__(self, tags):
         self.tags = tags
 
     def filter(self):
-        return self.is_building() or self.is_wood() or self.is_custom()
+        return (
+            self.is_building()
+            or self.is_wood()
+            or self.is_public_transport_shelter()
+            or self.is_custom()
+        )
     
     @staticmethod
     def osw_polygon_filter(tags):
@@ -496,11 +620,12 @@ class OSWPolygonNormalizer:
                 {
                     "natural": natural_polygon,
                     "name": str,
-                    "opening_hours": str,
                     "leaf_cycle": leaf_cycle,
                     "leaf_type": leaf_type
                 }
             )
+        elif self.is_public_transport_shelter():
+            return self._normalize_polygon({"public_transport": str})
         elif self.is_custom():
             return self._normalize_polygon()
         else:
@@ -519,6 +644,9 @@ class OSWPolygonNormalizer:
     def is_wood(self):
         return _tag_value(self.tags, "natural") == "wood"
 
+    def is_public_transport_shelter(self):
+        return _tag_value(self.tags, "public_transport") == "shelter"
+
     def is_custom(self):
         tag_dict = _feature_tags(self.tags)
         # Polygon parsing only calls this normalizer for closed OSM areas. Let
@@ -526,7 +654,9 @@ class OSWPolygonNormalizer:
         # namespaced as ``ext:*``. Requiring them to already use that namespace
         # made the conversion order self-defeating: ordinary tags were rejected
         # before normalization had a chance to preserve them.
-        return bool(tag_dict) and not self.is_building() and not self.is_wood()
+        return bool(tag_dict) and not (
+            self.is_building() or self.is_wood() or self.is_public_transport_shelter()
+        )
 
 class OSWZoneNormalizer:
     def __init__(self, tags):
@@ -541,7 +671,7 @@ class OSWZoneNormalizer:
 
     def normalize(self):
         if self.is_pedestrian():
-            return self._normalize_zone({"highway": str, "surface": (lambda value, tags: _enum_value("zones", "surface", value)), "name": str, "description": str})
+            return self._normalize_zone({"highway": str, "surface": (lambda value, tags: _enum_value("zones", "surface", value)), "foot": foot, "name": str, "description": str})
         else:
             raise ValueError("This is an invalid zone")
     
@@ -615,15 +745,22 @@ def _normalize(tags, keep_keys, defaults, dataset=None):
         except KeyError:
             pass
     
-    # Preserve order of keep_keys first followed by defaults
-    new_tags.update(defaults)
+    # Preserve order of keep_keys first followed by defaults, which only fill
+    # gaps: a valid source value such as foot=no must not be overwritten.
+    for key, value in defaults.items():
+        new_tags.setdefault(key, value)
 
-    # Also check enum fields copied as strings or supplied by a conversion
-    # default. Invalid source values follow the existing extension-tag path.
+    # Also check numeric limits, and enum fields copied as strings or supplied
+    # by a conversion default. Invalid source values follow the existing extension-tag path.
     if dataset is not None:
         definitions = _dataset_property_schema(dataset).get("properties", {})
         for key, value in list(new_tags.items()):
-            if "enum" in definitions.get(key, {}) and value not in _property_enum_values(dataset, key):
+            definition = definitions.get(key, {})
+            if "enum" in definition:
+                is_valid = value in _property_enum_values(dataset, key)
+            else:
+                is_valid = not isinstance(value, (int, float)) or _within_limits(definition, value)
+            if not is_valid:
                 if key in defaults:
                     raise RuntimeError(f"Invalid OSW {dataset} default: {key}={value!r}.")
                 del new_tags[key]
@@ -640,7 +777,7 @@ def _normalize(tags, keep_keys, defaults, dataset=None):
         elif key in invalid_tags or key not in consumed_tags:
             ext_tags[f"ext:{key}"] = value
 
-    return {**{**new_tags, **defaults}, **{**new_tags, **ext_tags}}
+    return {**new_tags, **ext_tags}
 
     
 def leaf_cycle(tag_value, tags):
@@ -692,6 +829,10 @@ def incline(tag_value, tags):
     except (ValueError, TypeError):
         return None
     
+def cross_slope(tag_value, tags):
+    return _number_value("edges", "cross_slope", tag_value)
+
+
 def foot(tag_value, tags):
     return _enum_value("edges", "foot", tag_value)
 

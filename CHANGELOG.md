@@ -1,5 +1,21 @@
 # Change log
 
+### 0.5.0
+- Support [OSW schema 0.4](https://github.com/OpenSidewalks/OpenSidewalks-Schema/pull/27) ([TASK-4779](https://dev.azure.com/TDEI-UW/TDEI/_workitems/edit/4779)). Generated OSW files declare the 0.4 `$schema` and are validated against it. OSW 0.2 and 0.3 datasets are still accepted as input.
+- Upgrade `python-osw-validation` to 0.6.0 and pin the same version in `requirements.txt` and `setup.py`. Read enums and numeric limits from the restructured 0.4 dataset schemas.
+- Convert cycleways and tracks to edges; bicycle parking, street cabinets, public transport platforms and public transport shelters to points; and public transport shelter areas to polygons.
+- Copy `cross_slope` and `public_transport=shelter` unchanged in both directions. The formatter does not translate other OSM tags, such as `incline:across` or `amenity=shelter`, into these fields.
+- Keep the side-specific roadside fields (`sidewalk`, `roadside`, `bike_lane`, `paved_shoulder`, `unpaved_shoulder`, `sideslope`) on roadway edges, including `"unknown"` for numeric fields. Values the schema does not allow, and roadside fields on other edges, are preserved under `ext:*`.
+- Accept the `chipseal` and `sand` surfaces.
+- Keep a valid `foot` value, such as `foot=no`, on footways, steps, pedestrian roads, living streets and pedestrian zones instead of always writing `yes`.
+- Preserve out-of-range `width`, `incline` and `step_count` values, and `opening_hours` on woods, under `ext:*` instead of failing the whole conversion.
+- Keep custom edges that have a `foot` value when converting OSW → OSM → OSW. They come back as custom lines with `ext:foot` instead of being dropped.
+- Keep closed ways that meet no other way as a single closed edge instead of dropping them.
+- Keep platforms mapped as ways as custom lines.
+- Fix OSW → OSM dropping an `ext:*` value, such as `ext:incline=up` on steps, when another feature in the dataset uses the plain field.
+- Fix OSW → OSM losing a dataset when the file name contains another dataset's name, such as `polygons_and_zones.zones.geojson`. Files are now matched by the validator's own naming rule.
+- Add 8 OSM and 9 OSW scenario fixtures under `tests/unit_tests/test_files/osw_0_4`, with conversion and round-trip tests.
+
 ### 0.4.5
 - Fix [BUG-4658](https://dev.azure.com/TDEI-UW/TDEI/_workitems/edit/4658) for custom polygon output by partitioning oversized OSM-derived polygons before OSW output validation. Count exterior and interior vertices using the validator's ring-closure rule, retain source tags and OSM references, and assign unique output IDs.
 - Keep adjoining cuts on the configured coordinate-precision grid and leave polygons within the limit unchanged. Retain output validation and report polygons that cannot be partitioned safely.

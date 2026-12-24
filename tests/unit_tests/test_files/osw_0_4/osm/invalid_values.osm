@@ -1,0 +1,58 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- Values outside the schema limits or enums, kept as ext:* instead of failing the file -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="1" version="1" lat="47.61" lon="-122.31" />
+  <node id="2" version="1" lat="47.61" lon="-122.309" />
+  <node id="3" version="1" lat="47.6101" lon="-122.31" />
+  <node id="4" version="1" lat="47.6101" lon="-122.309" />
+  <node id="5" version="1" lat="47.6102" lon="-122.31" />
+  <node id="6" version="1" lat="47.6102" lon="-122.309" />
+  <node id="7" version="1" lat="47.6103" lon="-122.31" />
+  <node id="8" version="1" lat="47.6103" lon="-122.309" />
+  <node id="9" version="1" lat="47.6104" lon="-122.31" />
+  <node id="10" version="1" lat="47.6104" lon="-122.309" />
+  <node id="11" version="1" lat="47.61" lon="-122.308">
+    <tag k="barrier" v="kerb" />
+    <tag k="kerb" v="lowered" />
+    <tag k="tactile_paving" v="maybe" />
+  </node>
+  <way id="801" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <nd ref="11" />
+    <tag k="highway" v="primary" />
+    <tag k="width" v="900" />
+    <tag k="incline" v="10" />
+    <tag k="bike_lane:left:width" v="2 m" />
+    <tag k="bike_lane:right:separation" v="hedge" />
+    <tag k="sidewalk:left" v="yes" />
+  </way>
+  <way id="802" version="1">
+    <nd ref="3" />
+    <nd ref="4" />
+    <tag k="highway" v="footway" />
+    <tag k="width" v="-1" />
+    <tag k="surface" v="lava" />
+    <tag k="foot" v="sometimes" />
+  </way>
+  <way id="803" version="1">
+    <nd ref="5" />
+    <nd ref="6" />
+    <tag k="highway" v="steps" />
+    <tag k="step_count" v="900" />
+    <tag k="climb" v="sideways" />
+  </way>
+  <way id="804" version="1">
+    <nd ref="7" />
+    <nd ref="8" />
+    <tag k="highway" v="footway" />
+    <tag k="footway" v="crossing" />
+    <tag k="crossing:markings" v="glitter" />
+  </way>
+  <way id="805" version="1">
+    <nd ref="9" />
+    <nd ref="10" />
+    <tag k="highway" v="track" />
+    <tag k="sideslope:left:incline" v="up" />
+  </way>
+</osm>
