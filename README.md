@@ -80,7 +80,22 @@ To install the GDAL library (Geospatial Data Abstraction Library) on your system
    2. Process the geojson files
    3. Convert those files into xml file at provided output directory path   
 
-## Custom attributes (OSW 0.3)
+## OSW schema version
+
+OSM → OSW output follows OSW schema 0.4. OSW → OSM accepts 0.2, 0.3 and 0.4 datasets. Most fields keep the same name in OSM and OSW, except:
+
+| OSM | OSW 0.4 |
+|-----|---------|
+| `amenity=shelter` + `shelter_type=public_transport` | `public_transport=shelter` |
+| `incline:across=<number>` | `cross_slope=<number>` |
+
+Slopes written as a percentage or in degrees (`5%`, `3°`) become a ratio (`0.05`).
+
+OSW → OSM adds an internal `_dataset` tag to custom edges, custom zones and nodes that belong to no edge or zone. OSM has no other way to tell them from custom lines, polygons and points, and OSM → OSW uses it to restore them.
+
+Roadside fields such as `bike_lane:left:width` are kept on roadway edges only. Values the schema does not allow are preserved under `ext:*`.
+
+## Custom attributes
 - Custom features are preserved and written to their matching GeoJSON. Existing `ext:*` attributes retain their names; unsupported ordinary OSM attributes on custom polygons are namespaced as `ext:*` during normalization:
   - Point geometries → `points.geojson` with numeric `_id` (no `p` prefix) and `ext:osm_id`.
   - LineString geometries → `lines.geojson` with `_id`, `_u_id`, `_v_id`, plus `ext:*`.

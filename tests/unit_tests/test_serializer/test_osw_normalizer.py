@@ -102,10 +102,10 @@ class TestOSWWayNormalizer(unittest.TestCase):
         )
 
     def test_normalize_incline(self):
-        tags = {'highway': 'footway', 'incline': '10'}
+        tags = {'highway': 'footway', 'incline': '0.1'}
         normalizer = OSWWayNormalizer(tags)
         result = normalizer.normalize()
-        expected = {'highway': 'footway', 'incline': 10.0, 'foot': 'yes'}
+        expected = {'highway': 'footway', 'incline': 0.1, 'foot': 'yes'}
         self.assertEqual(result, expected)
 
     def test_normalize_length(self):

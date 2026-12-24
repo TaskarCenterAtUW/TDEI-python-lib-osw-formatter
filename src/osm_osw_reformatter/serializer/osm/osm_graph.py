@@ -12,7 +12,7 @@ from ..geometry_cleanup import (
     clean_referenced_polygon_geometry,
     coordinates_equal,
 )
-from ..osw.osw_normalizer import OSW_SCHEMA_ID, OSWPointNormalizer, OSWWayNormalizer, OSWNodeNormalizer, OSWLineNormalizer, OSWZoneNormalizer, OSWPolygonNormalizer
+from ..osw.osw_normalizer import DATASET_TAG, OSW_SCHEMA_ID, OSWPointNormalizer, OSWWayNormalizer, OSWNodeNormalizer, OSWLineNormalizer, OSWZoneNormalizer, OSWPolygonNormalizer
 
 
 def _way_tags_as_custom_point(tags: dict) -> dict:
@@ -206,7 +206,8 @@ class OSMLineParser(osmium.SimpleHandler):
         normalizer = OSWLineNormalizer(tags)
 
         is_closed = len(w.nodes) > 2 and w.nodes[0].ref == w.nodes[-1].ref
-        if is_closed and normalizer.is_custom() and not (
+        # A closed way is an area, which the polygon parser handles.
+        if is_closed and not (
             normalizer.is_fence() or normalizer.is_tree_row()
         ):
             return
@@ -335,7 +336,10 @@ class OSMPolygonParser(osmium.SimpleHandler):
         line_normalizer = OSWLineNormalizer(tags)
         zone_normalizer = OSWZoneNormalizer(tags)
 
-        if normalizer.is_custom() and (
+        # The way parser skips area=yes, so cycleway and track areas would be lost
+        # here if they were left to it. OSW has no type for them: keep them custom.
+        is_custom_area = tags.get("area") == "yes" and tags.get("highway") in {"cycleway", "track"}
+        if normalizer.is_custom() and not is_custom_area and (
             way_normalizer.filter()
             or line_normalizer.is_fence()
             or line_normalizer.is_tree_row()
@@ -528,10 +532,6 @@ class OSMGraph:
                 else:
                     remove_nodes[edge_id] = [node_data]
 
-        # NOTE: an otherwise unconnected circular path would be removed, as all
-        # nodes are degree 2 and on the same way. This path is pointless for a
-        # network, but is something to keep in mind for any downstream
-        # analysis.
         for way_id, node_data in remove_nodes.items():
             # Sort by segment number
             sorted_node_data = list(sorted(node_data, key=lambda x: x[3]))
@@ -557,6 +557,11 @@ class OSMGraph:
             if is_circular and len(neighbors_list) > 1:
                 # Combine first and last neighbor lists
                 neighbors_list[-1].extend(neighbors_list.pop(0))
+            elif is_circular and len(neighbors) > 1:
+                # A closed way that meets no other way: every node is a
+                # continuation. Keep the one that closes it as the endpoint, or
+                # the whole loop would be spliced away.
+                neighbors.pop()
             
             # Remove internal nodes by group
             for neighbors in neighbors_list:
@@ -606,7 +611,8 @@ class OSMGraph:
                 continue
 
             d['geometry'] = geometry
-            d['length'] = round(self.geod.geometry_length(geometry), 1)
+            if not OSWWayNormalizer(d).is_custom():  # custom edges have no length field
+                d['length'] = round(self.geod.geometry_length(geometry), 1)
             internal_nodes = internal_nodes + d["ndref"][1:len(d["ndref"])-1]
             del d['ndref']
             if progressbar:
@@ -796,6 +802,7 @@ class OSMGraph:
             if "ext:osm_id" not in properties:
                 properties["ext:osm_id"] = str(properties.get("osm_id", source_id))
             properties.pop("osm_id", None)
+            properties.pop(DATASET_TAG, None)
 
         def _remap_node_ref(ref, node_id_map):
             if ref in node_id_map:
@@ -930,6 +937,7 @@ class OSMGraph:
 
             if 'segment' in d_copy:
                 d_copy.pop('segment')
+            d_copy.pop(DATASET_TAG, None)
 
             geometry = mapping(d_copy.pop('geometry'))
 

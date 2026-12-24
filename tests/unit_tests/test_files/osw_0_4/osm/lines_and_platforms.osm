@@ -1,0 +1,38 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<!-- A fence, a tree row and platforms mapped as a way, with and without a footway -->
+<osm version="0.6" generator="osw-0.4-fixtures">
+  <node id="1" version="1" lat="47.61" lon="-122.31" />
+  <node id="2" version="1" lat="47.61" lon="-122.309" />
+  <node id="3" version="1" lat="47.6101" lon="-122.31" />
+  <node id="4" version="1" lat="47.6101" lon="-122.309" />
+  <node id="5" version="1" lat="47.6102" lon="-122.31" />
+  <node id="6" version="1" lat="47.6102" lon="-122.309" />
+  <node id="7" version="1" lat="47.6103" lon="-122.31" />
+  <node id="8" version="1" lat="47.6103" lon="-122.309" />
+  <way id="501" version="1">
+    <nd ref="1" />
+    <nd ref="2" />
+    <tag k="barrier" v="fence" />
+    <tag k="height" v="2" />
+  </way>
+  <way id="502" version="1">
+    <nd ref="3" />
+    <nd ref="4" />
+    <tag k="natural" v="tree_row" />
+    <tag k="leaf_type" v="needleleaved" />
+    <tag k="leaf_cycle" v="evergreen" />
+  </way>
+  <way id="503" version="1">
+    <nd ref="5" />
+    <nd ref="6" />
+    <tag k="public_transport" v="platform" />
+    <tag k="name" v="Bay 2" />
+  </way>
+  <way id="504" version="1">
+    <nd ref="7" />
+    <nd ref="8" />
+    <tag k="public_transport" v="platform" />
+    <tag k="highway" v="footway" />
+    <tag k="name" v="Bay 3" />
+  </way>
+</osm>

@@ -3,7 +3,7 @@ import math
 import ogr2osm
 
 from ...config import FormatterConfig
-from ..osw.osw_normalizer import _property_enum_values
+from ..osw.osw_normalizer import DATASET_TAG, _property_enum_values, roadside_fields
 
 
 class OSMNormalizer(ogr2osm.TranslationBase):
@@ -21,6 +21,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
     }
 
     OSM_ALLOWED_TAGS = {
+        DATASET_TAG,
         '_id',
         '_u_id',
         '_v_id',
@@ -30,6 +31,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
         'barrier',
         'building',
         'climb',
+        'cross_slope',
         'crossing:markings',
         'description',
         'emergency',
@@ -47,6 +49,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
         'natural',
         'opening_hours',
         'power',
+        'public_transport',
         'service',
         'step_count',
         'surface',
@@ -65,6 +68,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
         # these let the endpoints be restored from the OSW references instead.
         self._nodes_by_osw_id = {}
         self._way_endpoints = {}
+        self._allowed_tags = self.OSM_ALLOWED_TAGS.union(roadside_fields())
 
     def merge_tags(self, geometry_type, tags_existing_geometry, tags_new_geometry):
         """Decide whether two geometries at the same location become one.
@@ -92,7 +96,9 @@ class OSMNormalizer(ogr2osm.TranslationBase):
 
     def _stash_ext(self, tags, key, value):
         """Preserve non-compliant values under an ext: namespace."""
-        if value is None:
+        # OGR gives every feature each field used anywhere in the dataset, empty
+        # when the feature has no value. That must not replace a real ext: tag.
+        if value is None or value == '':
             return
         try:
             if isinstance(value, (dict, list)):
@@ -149,7 +155,7 @@ class OSMNormalizer(ogr2osm.TranslationBase):
             if isinstance(value, (dict, list)):
                 self._stash_ext(tags, key, value)
                 tags.pop(key, None)
-            elif key not in self.OSM_ALLOWED_TAGS and not key.startswith('ext:'):
+            elif key not in self._allowed_tags and not key.startswith('ext:'):
                 # Preserve unknown/non-compliant fields as ext: tags
                 self._stash_ext(tags, key, value)
                 tags.pop(key, None)
@@ -182,6 +188,19 @@ class OSMNormalizer(ogr2osm.TranslationBase):
             else:
                 # Normalise numeric incline values by casting to string
                 tags['incline'] = str(incline_val)
+
+        if 'cross_slope' in tags:
+            cross_slope = tags.pop('cross_slope')
+            try:
+                tags['incline:across'] = str(float(str(cross_slope)))
+            except (ValueError, TypeError):
+                self._stash_ext(tags, 'cross_slope', cross_slope)
+
+        # OSW 0.4 public_transport=shelter is a two-tag combination in OSM.
+        if tags.get('public_transport') == 'shelter':
+            tags.pop('public_transport')
+            tags['amenity'] = 'shelter'
+            tags['shelter_type'] = 'public_transport'
 
         self._check_datatypes(tags)
 
