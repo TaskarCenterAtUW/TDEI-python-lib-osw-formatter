@@ -18,7 +18,7 @@ from src.osm_osw_reformatter.serializer.osw.osw_normalizer import (
 
 _DATASETS = ('nodes', 'edges', 'points', 'lines', 'polygons', 'zones')
 FIXTURE = Path(__file__).parents[1] / 'test_files' / 'osw_0_4_features.osm'
-SHELTER = {'amenity': 'shelter', 'shelter_type': 'public_transport'}
+AMENITY_SHELTER = {'amenity': 'shelter', 'shelter_type': 'public_transport'}
 ROADS = [
     {'highway': highway} for highway in (
         'primary', 'secondary', 'tertiary', 'residential', 'service', 'trunk',
@@ -120,28 +120,28 @@ class TestWays(unittest.TestCase):
                 self.assertEqual(result['ext:' + field], value)
 
     def test_cross_slope(self):
-        result = OSWWayNormalizer({'highway': 'footway', 'incline:across': '0.02'}).normalize()
+        result = OSWWayNormalizer({'highway': 'footway', 'cross_slope': '0.02'}).normalize()
         self.assertEqual(result['cross_slope'], 0.02)
-        self.assertNotIn('ext:incline:across', result)
-        result = OSWWayNormalizer({'highway': 'footway', 'incline:across': '2'}).normalize()
+        self.assertNotIn('ext:cross_slope', result)
+        result = OSWWayNormalizer({'highway': 'footway', 'cross_slope': '2'}).normalize()
         self.assertNotIn('cross_slope', result)
-        self.assertEqual(result['ext:incline:across'], '2')
+        self.assertEqual(result['ext:cross_slope'], '2')
 
-    def test_slope_units(self):
-        for source, field in (
-            ('incline', 'incline'), ('incline:across', 'cross_slope'),
-            ('bike_lane:left:incline', 'bike_lane:left:incline'),
-            ('sideslope:left:cross_slope', 'sideslope:left:cross_slope'),
-        ):
-            for value, expected in (('5%', 0.05), ('-8.3 %', -0.083), ('45°', 1.0), ('0.05', 0.05)):
-                with self.subTest(source=source, value=value):
-                    result = OSWWayNormalizer({'highway': 'primary', source: value}).normalize()
-                    self.assertEqual(result[field], expected)
-            for value in ('150%', 'up', '%'):
-                with self.subTest(source=source, value=value):
-                    result = OSWWayNormalizer({'highway': 'primary', source: value}).normalize()
+    def test_incline_across_is_not_converted(self):
+        result = OSWWayNormalizer({'highway': 'footway', 'incline:across': '0.02'}).normalize()
+        self.assertNotIn('cross_slope', result)
+        self.assertEqual(result['ext:incline:across'], '0.02')
+
+    def test_slopes_with_units_are_not_converted(self):
+        for field in ('incline', 'cross_slope', 'bike_lane:left:incline', 'sideslope:left:cross_slope'):
+            with self.subTest(field=field):
+                result = OSWWayNormalizer({'highway': 'primary', field: '0.05'}).normalize()
+                self.assertEqual(result[field], 0.05)
+            for value in ('5%', '-8.3 %', '3°', 'up'):
+                with self.subTest(field=field, value=value):
+                    result = OSWWayNormalizer({'highway': 'primary', field: value}).normalize()
                     self.assertNotIn(field, result)
-                    self.assertEqual(result['ext:' + source], value)
+                    self.assertEqual(result['ext:' + field], value)
 
 
 class TestPointsAndPolygons(unittest.TestCase):
@@ -154,41 +154,34 @@ class TestPointsAndPolygons(unittest.TestCase):
                 self.assertEqual(OSWPointNormalizer(tags).normalize(), tags)
 
     def test_shelter(self):
+        tags = {'public_transport': 'shelter'}
         for normalizer in (OSWPointNormalizer, OSWPolygonNormalizer):
-            for tags in (SHELTER, {'public_transport': 'shelter'}, {**SHELTER, 'public_transport': 'shelter'}):
-                with self.subTest(normalizer=normalizer.__name__, tags=tags):
-                    self.assertTrue(normalizer(tags).filter())
-                    self.assertEqual(normalizer(tags).normalize(), {'public_transport': 'shelter'})
+            with self.subTest(normalizer=normalizer.__name__):
+                self.assertTrue(normalizer(tags).filter())
+                self.assertEqual(normalizer(tags).normalize(), tags)
 
-    def test_shelter_keeps_other_tags(self):
+    def test_amenity_shelter_is_not_converted(self):
+        self.assertFalse(OSWPointNormalizer(AMENITY_SHELTER).filter())
         self.assertEqual(
-            OSWPointNormalizer({**SHELTER, 'public_transport': 'platform'}).normalize(),
-            {'public_transport': 'shelter', 'ext:public_transport': 'platform'},
-        )
-
-    def test_other_shelters_are_not_public_transport(self):
-        tags = {'amenity': 'shelter', 'shelter_type': 'picnic_shelter'}
-        self.assertFalse(OSWPointNormalizer(tags).filter())
-        self.assertEqual(
-            OSWPolygonNormalizer(tags).normalize(),
-            {'ext:amenity': 'shelter', 'ext:shelter_type': 'picnic_shelter'},
+            OSWPolygonNormalizer(AMENITY_SHELTER).normalize(),
+            {'ext:amenity': 'shelter', 'ext:shelter_type': 'public_transport'},
         )
 
     def test_building_shelter_stays_a_building(self):
-        result = OSWPolygonNormalizer({'building': 'yes', **SHELTER}).normalize()
+        result = OSWPolygonNormalizer({'building': 'yes', 'public_transport': 'shelter'}).normalize()
         self.assertEqual(result['building'], 'yes')
         self.assertNotIn('public_transport', result)
 
 
 class TestToOSM(unittest.TestCase):
-    def test_osm_tag_mappings(self):
+    def test_osw_tags_are_kept_unchanged(self):
         tags = OSMNormalizer().filter_tags({
             'highway': 'primary', 'cross_slope': '0.02', 'bike_lane:left:width': 'unknown',
         })
         self.assertEqual(tags, {
-            'highway': 'primary', 'incline:across': '0.02', 'bike_lane:left:width': 'unknown',
+            'highway': 'primary', 'cross_slope': '0.02', 'bike_lane:left:width': 'unknown',
         })
-        self.assertEqual(OSMNormalizer().filter_tags({'public_transport': 'shelter'}), SHELTER)
+        self.assertEqual(OSMNormalizer().filter_tags({'public_transport': 'shelter'}), {'public_transport': 'shelter'})
         self.assertEqual(
             OSMNormalizer().filter_tags({'public_transport': 'platform'}), {'public_transport': 'platform'},
         )
@@ -314,6 +307,11 @@ class TestConversion(unittest.IsolatedAsyncioTestCase):
                     tags.pop('ext:area', None)
                 if 'ext:key' in tags:
                     actual[tags.pop('ext:key')] = (name, tags)
+        # OSM cannot tell these custom features from custom points, lines and polygons.
+        custom = {'nodes': 'points', 'edges': 'lines', 'zones': 'polygons'}
+        for key, (dataset, tags) in expected.items():
+            if dataset in custom and not set(tags) - {'foot'}:
+                expected[key] = (custom[dataset], {f'ext:{name}': value for name, value in tags.items()})
         implied_foot = ('footway', 'steps', 'pedestrian', 'living_street')
         for dataset, tags in expected.values():
             if tags.get('highway') in implied_foot:
@@ -371,7 +369,7 @@ class TestConversion(unittest.IsolatedAsyncioTestCase):
         tag = '<tag k="natural" v="wood" />'
         self.assertEqual(text.count(tag), 1)
         text = text.replace(
-            tag, '<tag k="amenity" v="shelter" /><tag k="shelter_type" v="public_transport" />',
+            tag, '<tag k="public_transport" v="shelter" />',
         )
         with tempfile.TemporaryDirectory() as workdir:
             path = Path(workdir, 'shelter.osm')

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Buildings (one with a courtyard), a wood, a transit shelter, a picnic shelter and pedestrian zones -->
+<!-- Buildings (one with a courtyard), a wood, a transit shelter, an amenity=shelter and pedestrian zones -->
 <osm version="0.6" generator="osw-0.4-fixtures">
   <node id="1" version="1" lat="47.61" lon="-122.31" />
   <node id="2" version="1" lat="47.61" lon="-122.3098" />
@@ -73,8 +73,7 @@
     <nd ref="43" />
     <nd ref="44" />
     <nd ref="41" />
-    <tag k="amenity" v="shelter" />
-    <tag k="shelter_type" v="public_transport" />
+    <tag k="public_transport" v="shelter" />
   </way>
   <way id="606" version="1">
     <nd ref="51" />
@@ -83,7 +82,7 @@
     <nd ref="54" />
     <nd ref="51" />
     <tag k="amenity" v="shelter" />
-    <tag k="shelter_type" v="picnic_shelter" />
+    <tag k="shelter_type" v="public_transport" />
   </way>
   <way id="607" version="1">
     <nd ref="61" />

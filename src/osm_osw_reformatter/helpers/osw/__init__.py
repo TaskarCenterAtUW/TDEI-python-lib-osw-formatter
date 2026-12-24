@@ -11,7 +11,7 @@ from ...serializer.geometry_cleanup import clean_feature_geometry
 from ...serializer.osm.osm_graph import OSMGraph
 from ...serializer.counters import WayCounter, NodeCounter, PointCounter, LineCounter, ZoneCounter, PolygonCounter
 from ...serializer.osw.osw_normalizer import OSWWayNormalizer, OSWNodeNormalizer, OSWPointNormalizer, OSWLineNormalizer, \
-    OSWZoneNormalizer, OSWPolygonNormalizer, DATASET_TAG, is_custom_feature
+    OSWZoneNormalizer, OSWPolygonNormalizer
 
 
 class OSWHelper:
@@ -151,8 +151,6 @@ class OSWHelper:
     def merge(osm_files: object, output: str, prefix: str, config: FormatterConfig = None):
         config = config or FormatterConfig()
         fc = {'type': 'FeatureCollection', 'features': []}
-        nodes = []
-        referenced_nodes = set()
         for file, location in osm_files.items():
             geojson_path = Path(location)
             if geojson_path.exists():
@@ -175,24 +173,7 @@ class OSWHelper:
                             )
                             continue
                         fc['features'].append(cleaned_feature)
-
-                        properties = cleaned_feature.get('properties') or {}
-                        geometry_type = (cleaned_feature.get('geometry') or {}).get('type')
-                        referenced_nodes.update(
-                            properties[key] for key in ('_u_id', '_v_id') if properties.get(key)
-                        )
-                        referenced_nodes.update(properties.get('_w_id') or [])
-                        if file == 'nodes':
-                            nodes.append(properties)
-                        elif (file, geometry_type) in {('edges', 'LineString'), ('zones', 'Polygon')}:
-                            if is_custom_feature(file, properties):
-                                properties[DATASET_TAG] = file
                 os.remove(geojson_path)
-        # A node on an edge or zone is recognised by its place in the network.
-        for properties in nodes:
-            if properties.get('_id') not in referenced_nodes and is_custom_feature('nodes', properties):
-                properties[DATASET_TAG] = 'nodes'
-
         output_path = Path(output, f'{prefix}.graph.all.geojson')
         with open(output_path, 'w') as f:
             json.dump(fc, f)

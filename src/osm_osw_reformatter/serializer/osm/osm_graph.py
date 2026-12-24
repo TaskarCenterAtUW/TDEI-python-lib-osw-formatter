@@ -12,7 +12,7 @@ from ..geometry_cleanup import (
     clean_referenced_polygon_geometry,
     coordinates_equal,
 )
-from ..osw.osw_normalizer import DATASET_TAG, OSW_SCHEMA_ID, OSWPointNormalizer, OSWWayNormalizer, OSWNodeNormalizer, OSWLineNormalizer, OSWZoneNormalizer, OSWPolygonNormalizer
+from ..osw.osw_normalizer import OSW_SCHEMA_ID, OSWPointNormalizer, OSWWayNormalizer, OSWNodeNormalizer, OSWLineNormalizer, OSWZoneNormalizer, OSWPolygonNormalizer
 
 
 def _way_tags_as_custom_point(tags: dict) -> dict:
@@ -611,8 +611,7 @@ class OSMGraph:
                 continue
 
             d['geometry'] = geometry
-            if not OSWWayNormalizer(d).is_custom():  # custom edges have no length field
-                d['length'] = round(self.geod.geometry_length(geometry), 1)
+            d['length'] = round(self.geod.geometry_length(geometry), 1)
             internal_nodes = internal_nodes + d["ndref"][1:len(d["ndref"])-1]
             del d['ndref']
             if progressbar:
@@ -802,7 +801,6 @@ class OSMGraph:
             if "ext:osm_id" not in properties:
                 properties["ext:osm_id"] = str(properties.get("osm_id", source_id))
             properties.pop("osm_id", None)
-            properties.pop(DATASET_TAG, None)
 
         def _remap_node_ref(ref, node_id_map):
             if ref in node_id_map:
@@ -937,7 +935,6 @@ class OSMGraph:
 
             if 'segment' in d_copy:
                 d_copy.pop('segment')
-            d_copy.pop(DATASET_TAG, None)
 
             geometry = mapping(d_copy.pop('geometry'))
 

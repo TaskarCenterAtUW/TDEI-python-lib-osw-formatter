@@ -43,8 +43,7 @@
     <tag k="highway" v="bus_stop" />
   </node>
   <node id="104" version="1" lat="47.7000" lon="-122.3070">
-    <tag k="amenity" v="shelter" />
-    <tag k="shelter_type" v="public_transport" />
+    <tag k="public_transport" v="shelter" />
   </node>
   <node id="201" version="1" lat="47.7100" lon="-122.3100" />
   <node id="202" version="1" lat="47.7100" lon="-122.3099" />
@@ -284,7 +283,7 @@
     <tag k="surface" v="chipseal" />
     <tag k="width" v="2.5" />
     <tag k="incline" v="0.03" />
-    <tag k="incline:across" v="0.02" />
+    <tag k="cross_slope" v="0.02" />
     <tag k="name" v="Trail" />
   </way>
   <way id="1015" version="1">
@@ -309,7 +308,6 @@
     <nd ref="203" />
     <nd ref="204" />
     <nd ref="201" />
-    <tag k="amenity" v="shelter" />
-    <tag k="shelter_type" v="public_transport" />
+    <tag k="public_transport" v="shelter" />
   </way>
 </osm>
