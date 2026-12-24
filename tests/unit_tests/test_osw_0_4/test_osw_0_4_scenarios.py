@@ -140,7 +140,7 @@ class TestOSMScenarios(ScenarioTestCase):
             ('edges', 202): {
                 'highway': 'residential',
                 'unpaved_shoulder:left': 'yes', 'unpaved_shoulder:left:width': 'unknown',
-                'sideslope:left': 'yes', 'sideslope:left:incline': -0.05, 'sideslope:left:cross_slope': 0.1,
+                'sideslope:left': 'yes', 'ext:sideslope:left:incline': '-5%', 'sideslope:left:cross_slope': 0.1,
             },
             ('edges', 203): {'highway': 'service', 'service': 'alley', 'paved_shoulder:right': 'no'},
             # 0.4 has no unsided fields, and allows roadside fields on roads only.
@@ -158,7 +158,7 @@ class TestOSMScenarios(ScenarioTestCase):
         self.assertEqual(self.edge_ends(datasets), {1: 1, 2: 4, 3: 2, 4: 1, 5: 1, 6: 1})
 
     async def test_street_furniture(self):
-        # Node 413, a picnic shelter, is not an OSW point type and is left out.
+        # Node 413 is amenity=shelter, which is not an OSW point type, so it is left out.
         await self.check('street_furniture', {
             ('points', 401): {'amenity': 'bicycle_parking', 'ext:capacity': '8'},
             ('points', 402): {'man_made': 'street_cabinet'},
@@ -190,7 +190,7 @@ class TestOSMScenarios(ScenarioTestCase):
             ('polygons', 650): {'building': 'apartments'},
             ('polygons', 604): {'natural': 'wood', 'leaf_type': 'mixed', 'name': 'Grove'},
             ('polygons', 605): {'public_transport': 'shelter'},
-            ('polygons', 606): {'ext:amenity': 'shelter', 'ext:shelter_type': 'picnic_shelter'},
+            ('polygons', 606): {'ext:amenity': 'shelter', 'ext:shelter_type': 'public_transport'},
             ('zones', 607): {'highway': 'pedestrian', **YES, 'surface': 'paving_stones', 'name': 'Plaza'},
             ('zones', 608): {'highway': 'pedestrian', 'foot': 'no'},
         })
@@ -203,9 +203,9 @@ class TestOSMScenarios(ScenarioTestCase):
     async def test_slopes_and_foot(self):
         await self.check('slopes_and_foot', {
             ('edges', 701): {**FOOTWAY, **YES, 'incline': 0.05, 'cross_slope': 0.02},
-            ('edges', 702): {**SIDEWALK, **YES, 'incline': -0.083, 'cross_slope': -0.02},
+            ('edges', 702): {**SIDEWALK, **YES, 'ext:incline': '-8.3%', 'ext:cross_slope': '-2 %'},
             ('edges', 703): {'highway': 'pedestrian', 'foot': 'no'},
-            ('edges', 704): {'highway': 'tertiary', 'foot': 'designated', 'cross_slope': 0.01},
+            ('edges', 704): {'highway': 'tertiary', 'foot': 'designated', 'ext:incline:across': '0.01'},
             ('edges', 705): {'highway': 'steps', 'foot': 'no', 'ext:incline': 'up'},
         })
 
@@ -254,7 +254,7 @@ class TestOSWScenarios(ScenarioTestCase):
             ('node', {**KERB, 'kerb': 'rolled'}),
             # foot=yes is implied on footways, so it is not written.
             ('way', {
-                **SIDEWALK, 'surface': 'concrete', 'width': '1.8', 'incline': '0.03', 'incline:across': '0.02',
+                **SIDEWALK, 'surface': 'concrete', 'width': '1.8', 'incline': '0.03', 'cross_slope': '0.02',
             }),
             ('way', {**CROSSING, 'crossing:markings': 'ladder'}),
             ('way', {**ISLAND, 'foot': 'designated'}),
@@ -287,7 +287,7 @@ class TestOSWScenarios(ScenarioTestCase):
     def test_cycleways_and_tracks(self):
         self.check('cycleways_and_tracks', [
             ('way', {'highway': 'cycleway', 'surface': 'asphalt', 'width': '3.0', 'foot': 'designated'}),
-            ('way', {'highway': 'cycleway', 'incline:across': '-0.01'}),
+            ('way', {'highway': 'cycleway', 'cross_slope': '-0.01'}),
             ('way', {'highway': 'track', 'surface': 'gravel', 'incline': '-0.12', 'sideslope:left': 'yes'}),
         ])
 
@@ -296,7 +296,7 @@ class TestOSWScenarios(ScenarioTestCase):
             ('node', {'amenity': 'bicycle_parking'}),
             ('node', {'man_made': 'street_cabinet'}),
             ('node', {'public_transport': 'platform'}),
-            ('node', {'amenity': 'shelter', 'shelter_type': 'public_transport'}),
+            ('node', {'public_transport': 'shelter'}),
             ('node', {'amenity': 'bench'}),
             ('node', {'natural': 'tree', 'leaf_type': 'needleleaved', 'leaf_cycle': 'evergreen'}),
             ('node', {'emergency': 'fire_hydrant', 'ext:colour': 'red'}),
@@ -306,7 +306,7 @@ class TestOSWScenarios(ScenarioTestCase):
         root = self.check('areas', [
             ('relation', {'type': 'multipolygon', 'building': 'apartments', 'name': 'Court House'}),
             ('way', {'natural': 'wood', 'leaf_type': 'mixed'}),
-            ('way', {'amenity': 'shelter', 'shelter_type': 'public_transport'}),
+            ('way', {'public_transport': 'shelter'}),
             ('way', {'highway': 'pedestrian', 'area': 'yes', 'surface': 'paving_stones', 'name': 'Plaza'}),
             ('way', {'highway': 'pedestrian', 'area': 'yes', 'foot': 'no'}),
         ])

@@ -4,7 +4,7 @@
 - Support [OSW schema 0.4](https://github.com/OpenSidewalks/OpenSidewalks-Schema/pull/27) ([TASK-4779](https://dev.azure.com/TDEI-UW/TDEI/_workitems/edit/4779)). Generated OSW files declare the 0.4 `$schema` and are validated against it. OSW 0.2 and 0.3 datasets are still accepted as input.
 - Upgrade `python-osw-validation` to 0.6.0 and pin the same version in `requirements.txt` and `setup.py`. Read enums and numeric limits from the restructured 0.4 dataset schemas.
 - Convert cycleways and tracks to edges; bicycle parking, street cabinets, public transport platforms and public transport shelters to points; and public transport shelter areas to polygons.
-- Map OSM `amenity=shelter` + `shelter_type=public_transport` to OSW `public_transport=shelter`, and OSM `incline:across` to OSW `cross_slope`, in both directions.
+- Copy `cross_slope` and `public_transport=shelter` unchanged in both directions. The formatter does not translate other OSM tags, such as `incline:across` or `amenity=shelter`, into these fields.
 - Keep the side-specific roadside fields (`sidewalk`, `roadside`, `bike_lane`, `paved_shoulder`, `unpaved_shoulder`, `sideslope`) on roadway edges, including `"unknown"` for numeric fields. Values the schema does not allow, and roadside fields on other edges, are preserved under `ext:*`.
 - Accept the `chipseal` and `sand` surfaces.
 - Keep a valid `foot` value, such as `foot=no`, on footways, steps, pedestrian roads, living streets and pedestrian zones instead of always writing `yes`.
@@ -12,7 +12,6 @@
 - Return custom edges, custom zones and standalone nodes to their own datasets on a round trip. OSW → OSM records the source dataset of these features in an internal `_dataset` tag, which is not written to OSW output.
 - Keep closed ways that meet no other way as a single closed edge instead of dropping them.
 - Keep platforms mapped as ways as custom lines.
-- Convert `incline` and `incline:across` values written as a percentage or in degrees, such as `5%`, to a ratio.
 - Fix OSW → OSM dropping an `ext:*` value, such as `ext:incline=up` on steps, when another feature in the dataset uses the plain field.
 - Fix OSW → OSM losing a dataset when the file name contains another dataset's name, such as `polygons_and_zones.zones.geojson`. Files are now matched by the validator's own naming rule.
 - Add 8 OSM and 9 OSW scenario fixtures under `tests/unit_tests/test_files/osw_0_4`, with conversion and round-trip tests.

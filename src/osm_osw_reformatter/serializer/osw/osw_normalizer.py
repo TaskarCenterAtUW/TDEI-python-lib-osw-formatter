@@ -122,16 +122,6 @@ def _within_limits(definition, number):
     )
 
 
-def _slope_number(value):
-    """Read a slope as rise over run: 0.05, or OSM's 5% and 3° notations."""
-    text = str(value).strip()
-    if text.endswith("%"):
-        return round(float(text[:-1]) / 100, 6)
-    if text.endswith("°"):
-        return round(math.tan(math.radians(float(text[:-1]))), 6)
-    return float(text)
-
-
 def _number_value(dataset, property_name, value):
     """Read a number within the schema limits, or a keyword such as "unknown"."""
     definition = _dataset_property_schema(dataset)["properties"][property_name]
@@ -140,8 +130,7 @@ def _number_value(dataset, property_name, value):
     if text in keywords:
         return text
     try:
-        is_slope = property_name.endswith(("incline", "cross_slope"))
-        number = _slope_number(text) if is_slope else float(text)
+        number = float(text)
     except ValueError:
         return None
     return number if _within_limits(definition, number) else None
@@ -163,29 +152,6 @@ def _roadside_rule(name):
 @lru_cache(maxsize=None)
 def _roadside_rules():
     return {name: _roadside_rule(name) for name in roadside_fields()}
-
-
-def _is_osm_transport_shelter(tags):
-    return (
-        _tag_value(tags, "amenity") == "shelter"
-        and _tag_value(tags, "shelter_type") == "public_transport"
-    )
-
-
-def _is_public_transport_shelter(tags):
-    # OSM tags these amenity=shelter + shelter_type=public_transport. OSW 0.4
-    # uses public_transport=shelter, which is also what normalized graph data has.
-    return _tag_value(tags, "public_transport") == "shelter" or _is_osm_transport_shelter(tags)
-
-
-def _public_transport_shelter_rules(tags):
-    rules = {}
-    if _is_osm_transport_shelter(tags):
-        rules["amenity"] = ["public_transport", "shelter"]
-        rules["shelter_type"] = ["public_transport", "shelter"]
-    if _tag_value(tags, "public_transport") == "shelter":
-        rules["public_transport"] = str
-    return rules
 
 
 def _leaf_value(property_name, tag_value, tags):
@@ -328,7 +294,7 @@ class OSWWayNormalizer:
             "description": str,
             "foot": foot,
             "incline": incline,
-            "incline:across": ["cross_slope", cross_slope],
+            "cross_slope": cross_slope,
             "length": float,
         }
         generic_defaults = {}
@@ -545,9 +511,7 @@ class OSWPointNormalizer:
                     "leaf_type": leaf_type
                 }
             )
-        elif self.is_public_transport_shelter():
-            return self._normalize_point(_public_transport_shelter_rules(self.tags))
-        elif self.is_public_transport_platform():
+        elif self.is_public_transport_shelter() or self.is_public_transport_platform():
             return self._normalize_point({"public_transport": str})
         elif self.is_custom():
             return self._normalize_point()
@@ -596,7 +560,7 @@ class OSWPointNormalizer:
         return _tag_value(self.tags, "public_transport") == "platform"
 
     def is_public_transport_shelter(self):
-        return _is_public_transport_shelter(self.tags)
+        return _tag_value(self.tags, "public_transport") == "shelter"
 
     def is_custom(self):
         if _is_marked_custom("nodes", self.tags):
@@ -700,7 +664,7 @@ class OSWPolygonNormalizer:
                 }
             )
         elif self.is_public_transport_shelter():
-            return self._normalize_polygon(_public_transport_shelter_rules(self.tags))
+            return self._normalize_polygon({"public_transport": str})
         elif self.is_custom():
             return self._normalize_polygon()
         else:
@@ -720,7 +684,7 @@ class OSWPolygonNormalizer:
         return _tag_value(self.tags, "natural") == "wood"
 
     def is_public_transport_shelter(self):
-        return _is_public_transport_shelter(self.tags)
+        return _tag_value(self.tags, "public_transport") == "shelter"
 
     def is_custom(self):
         if _is_marked_custom("edges", self.tags) or _is_marked_custom("zones", self.tags):
@@ -907,7 +871,7 @@ def climb(tag_value, tags):
 
 def incline(tag_value, tags):
     try:
-        return _slope_number(tag_value)
+        return float(str(tag_value))
     except (ValueError, TypeError):
         return None
     

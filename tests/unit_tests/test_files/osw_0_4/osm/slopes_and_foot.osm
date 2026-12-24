@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<!-- Running and cross slopes in several units, and explicit foot access -->
+<!-- Running and cross slopes with and without units, and explicit foot access -->
 <osm version="0.6" generator="osw-0.4-fixtures">
   <node id="1" version="1" lat="47.61" lon="-122.31" />
   <node id="2" version="1" lat="47.61" lon="-122.309" />
@@ -16,7 +16,7 @@
     <nd ref="2" />
     <tag k="highway" v="footway" />
     <tag k="incline" v="0.05" />
-    <tag k="incline:across" v="0.02" />
+    <tag k="cross_slope" v="0.02" />
   </way>
   <way id="702" version="1">
     <nd ref="3" />
@@ -24,7 +24,7 @@
     <tag k="highway" v="footway" />
     <tag k="footway" v="sidewalk" />
     <tag k="incline" v="-8.3%" />
-    <tag k="incline:across" v="-2 %" />
+    <tag k="cross_slope" v="-2 %" />
   </way>
   <way id="703" version="1">
     <nd ref="5" />

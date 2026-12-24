@@ -82,14 +82,9 @@ To install the GDAL library (Geospatial Data Abstraction Library) on your system
 
 ## OSW schema version
 
-OSM → OSW output follows OSW schema 0.4. OSW → OSM accepts 0.2, 0.3 and 0.4 datasets. Most fields keep the same name in OSM and OSW, except:
+OSM → OSW output follows OSW schema 0.4. OSW → OSM accepts 0.2, 0.3 and 0.4 datasets. Tags that OSW allows, such as `cross_slope` and `public_transport=shelter`, are copied unchanged in both directions. Other tags on a converted feature are kept under `ext:*`; for example, `incline:across` becomes `ext:incline:across`.
 
-| OSM | OSW 0.4 |
-|-----|---------|
-| `amenity=shelter` + `shelter_type=public_transport` | `public_transport=shelter` |
-| `incline:across=<number>` | `cross_slope=<number>` |
-
-Slopes written as a percentage or in degrees (`5%`, `3°`) become a ratio (`0.05`).
+Values are not converted either: a slope with a unit, such as `incline=5%`, is kept as `ext:incline=5%`.
 
 OSW → OSM adds an internal `_dataset` tag to custom edges, custom zones and nodes that belong to no edge or zone. OSM has no other way to tell them from custom lines, polygons and points, and OSM → OSW uses it to restore them.
 

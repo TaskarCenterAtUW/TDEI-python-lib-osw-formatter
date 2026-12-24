@@ -178,29 +178,16 @@ class OSMNormalizer(ogr2osm.TranslationBase):
                 self._stash_ext(tags, 'climb', tags.get('climb'))
                 tags.pop('climb', '')
 
-        if 'incline' in tags:
+        for key in ('incline', 'cross_slope'):
+            if key not in tags:
+                continue
+            value = tags.pop(key)
             try:
-                incline_val = float(str(tags['incline']))
+                # Normalise numeric values by casting to string
+                tags[key] = str(float(str(value)))
             except (ValueError, TypeError):
-                # Preserve invalid incline as extension
-                self._stash_ext(tags, 'incline', tags.get('incline'))
-                tags.pop('incline', '')
-            else:
-                # Normalise numeric incline values by casting to string
-                tags['incline'] = str(incline_val)
-
-        if 'cross_slope' in tags:
-            cross_slope = tags.pop('cross_slope')
-            try:
-                tags['incline:across'] = str(float(str(cross_slope)))
-            except (ValueError, TypeError):
-                self._stash_ext(tags, 'cross_slope', cross_slope)
-
-        # OSW 0.4 public_transport=shelter is a two-tag combination in OSM.
-        if tags.get('public_transport') == 'shelter':
-            tags.pop('public_transport')
-            tags['amenity'] = 'shelter'
-            tags['shelter_type'] = 'public_transport'
+                # Preserve invalid values as extension
+                self._stash_ext(tags, key, value)
 
         self._check_datatypes(tags)
 
